@@ -698,18 +698,40 @@ body.downloads-page #title{margin-top:0}
 
 
 <style id="dfcraft-profile-page-style">
-  body.profile-page { padding-bottom: 82px; }
+  /* Profil menjadi layar mandiri di atas aplikasi; navigasi utama disembunyikan
+     hanya selama layar profil terbuka. Setelah ditutup, menu utama kembali normal. */
+  body.profile-page {
+    padding-bottom: 0 !important;
+    overflow: hidden !important;
+  }
   body.profile-page .top,
   body.profile-page .recommend-wrap,
   body.profile-page .chips,
   body.profile-page main.section,
-  body.profile-page .search-mode-results { display:none !important; }
+  body.profile-page .search-mode-results,
+  body.profile-page .bottom,
+  body.profile-page #modal,
+  body.profile-page #settingsModal,
+  body.profile-page #dfcraftNotice,
+  body.profile-page .downloads-page-content { display:none !important; }
   body.profile-page #authModal {
-    position:static !important; inset:auto !important; z-index:auto !important;
-    display:block !important; min-height:calc(100vh - 82px);
-    padding:18px 16px 28px !important; overflow:visible !important;
-    align-items:stretch !important; justify-content:flex-start !important;
+    position:fixed !important;
+    inset:0 !important;
+    z-index:999999 !important;
+    display:block !important;
+    width:100% !important;
+    height:100vh !important;
+    height:100dvh !important;
+    min-height:100vh !important;
+    max-height:100dvh !important;
+    margin:0 !important;
+    padding:18px 16px 28px !important;
+    overflow-x:hidden !important;
+    overflow-y:auto !important;
+    align-items:stretch !important;
+    justify-content:flex-start !important;
     background:#050914 !important;
+    overscroll-behavior:contain;
   }
   body.profile-page #authModal .auth-box {
     width:100% !important; max-width:760px !important; max-height:none !important;
@@ -718,6 +740,10 @@ body.downloads-page #title{margin-top:0}
   }
   body.profile-page #authLoggedOut { display:none !important; }
   body.profile-page #authLoggedIn { display:block !important; }
+  body.profile-page.add-page #modal,
+  body.profile-page.settings-page #settingsModal {
+    display:none !important;
+  }
   .df-profile-page { color:#fff; }
   .df-profile-heading {
     display:flex; align-items:center; gap:18px; padding:22px 18px;
@@ -805,12 +831,6 @@ body.downloads-page #title{margin-top:0}
   body.profile-page.df-profile-edit-mode .profile-save,
   body.profile-page.df-profile-edit-mode .df-edit-back-btn {
     min-height:52px; margin-top:16px; border-radius:13px; font-size:16px;
-  }
-  .df-change-photo-btn {
-    display:block; margin:14px auto 0; padding:9px 12px;
-    border:1px solid #22df54; border-radius:12px;
-    color:#62f52c; background:rgba(10,25,25,.85);
-    font-size:12px; font-weight:800; cursor:pointer;
   }
   .df-edit-screen-title { color:#fff; font-size:22px; font-weight:900; margin-bottom:18px; }
   .df-edit-back-btn {
@@ -2320,7 +2340,7 @@ window.dfInitialDataReady = loadRemoteAddons();
       <div class="df-profile-heading">
         <div class="df-profile-photo-wrap">
           <div class="auth-avatar df-profile-photo" id="profileInitial">DF</div>
-          <button type="button" class="df-change-photo-btn" id="changeProfilePhotoBtn">✎ Ganti Foto Profil</button>
+
         </div>
         <div class="df-profile-heading-info">
           <div class="auth-name" id="profileName">DFCraft</div>
@@ -2544,9 +2564,6 @@ window.dfInitialDataReady = loadRemoteAddons();
       window.scrollTo({top:0,behavior:'smooth'});
     }
     if(e.target.closest('#editScreenChangePhotoBtn')){
-      openProfileGallery();
-    }
-    if(e.target.closest('#changeProfilePhotoBtn')){
       openProfileGallery();
     }
     if(e.target.closest('#tabLogin'))switchTab('login');
