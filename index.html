@@ -865,6 +865,63 @@ body.downloads-page #title{margin-top:0}
   }
 </style>
 
+<style id="dfcraft-profile-neon-only">
+/* Redesign hanya untuk halaman Profil; halaman lain tidak disentuh. */
+body.profile-page #authModal{padding:clamp(10px,2.4vw,28px)!important;background:rgba(1,4,12,.96)!important}
+body.profile-page #authModal .auth-box{width:min(1080px,100%)!important;max-width:1080px!important;margin:auto!important;padding:0!important}
+body.profile-page #authLoggedIn{color:#f4f7ff!important}
+.df-profile-banner{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:clamp(125px,19vw,205px);overflow:hidden;margin:0 0 16px;padding:clamp(18px,3.2vw,34px);border:2px solid transparent;border-radius:18px;background:linear-gradient(110deg,#090b18 0%,#101b3a 52%,#071a35 100%) padding-box,linear-gradient(105deg,#ff183d 0%,#b51aff 48%,#00bfff 100%) border-box;box-shadow:0 0 22px #087bff35,0 0 18px #ff174522}
+.df-profile-banner:before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(circle at 82% 44%,#187fff77 0 13%,transparent 14%),repeating-linear-gradient(135deg,transparent 0 25px,#168bff16 26px 30px),linear-gradient(115deg,transparent 45%,#ff17451c 46%,transparent 64%);clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
+.df-profile-banner-copy{position:relative;z-index:1;max-width:78%}
+.df-profile-banner-kicker{font-size:clamp(9px,1.2vw,13px);font-weight:900;letter-spacing:.24em;color:#d8e9ff!important;text-transform:uppercase}
+.df-profile-banner h2{margin:9px 0 5px;font-size:clamp(27px,5.2vw,52px);line-height:1.02;font-weight:1000;font-style:italic;letter-spacing:-.045em;color:#fff!important;text-shadow:2px 3px 0 #0753a6}
+.df-profile-banner h2 span{color:#ff3154!important}
+.df-profile-banner p{margin:0;font-size:clamp(12px,1.8vw,18px);color:#d7e5fb!important}
+.df-profile-banner-art{flex:0 0 auto;width:clamp(74px,15vw,150px);height:clamp(74px,15vw,150px);display:grid;place-items:center;overflow:hidden;border:3px solid #00caff;border-radius:24px 24px 38px 24px;background:linear-gradient(145deg,#173c71,#08152b);box-shadow:0 0 0 4px #b719ff55,0 0 25px #008cff88;transform:rotate(3deg)}
+.df-profile-banner-art svg{width:91%;height:91%;filter:drop-shadow(0 0 10px #ff245a)}
+.df-profile-heading{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:clamp(12px,2.5vw,26px);min-height:0!important;margin:0!important;padding:clamp(15px,2.6vw,28px)!important;border:2px solid transparent!important;border-radius:18px!important;background:linear-gradient(115deg,#050b19,#08152d 60%,#050b18) padding-box,linear-gradient(100deg,#ff2148,#a51dff,#078cff) border-box!important;box-shadow:0 0 22px #087bff28!important}
+.df-profile-photo-wrap{display:flex;align-items:center;justify-content:center}
+.df-profile-photo{width:clamp(82px,13vw,150px)!important;height:clamp(82px,13vw,150px)!important;flex-basis:clamp(82px,13vw,150px)!important;border:4px solid #00d5ff!important;outline:4px solid #a51dff!important;outline-offset:3px;box-shadow:0 0 0 7px #ff214833,0 0 25px #00bfff88!important;background:#10284b!important;color:#fff!important}
+.df-profile-heading-info{min-width:0}
+.df-profile-heading-info .auth-name{font-size:clamp(22px,4vw,38px)!important;font-weight:1000!important;line-height:1.1;color:#fff!important;overflow-wrap:anywhere}
+.df-profile-heading-info .auth-meta{margin-top:7px;color:#ffdf3d!important;font-size:clamp(12px,1.8vw,17px)!important;font-weight:900}
+.df-profile-bio{margin-top:9px;font-size:clamp(12px,1.8vw,17px);line-height:1.35;color:#bcd7ff!important}
+body.profile-page .df-profile-tag{align-self:center;margin:0!important;padding:12px 16px!important;border:1px solid #ff3154!important;border-radius:11px!important;background:#080e1c!important;color:#fff!important;font-size:clamp(12px,1.6vw,16px)!important;font-weight:900!important;white-space:nowrap;box-shadow:0 0 13px #ff214833;cursor:pointer}
+body.profile-page .df-profile-tag:before{content:"✎ ";color:#ff3154}
+.df-profile-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px;padding:14px 6px;border:1px solid #174a83;border-radius:15px;background:linear-gradient(100deg,#061326,#0b1d39,#061326);box-shadow:0 0 18px #087bff20}
+.df-profile-stat{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;padding:6px 8px;text-align:center}
+.df-profile-stat+.df-profile-stat{border-left:1px solid #294b76}
+.df-profile-stat-icon{font-size:clamp(22px,3.4vw,34px);line-height:1}
+.df-profile-stat strong{font-size:clamp(20px,3.2vw,32px);font-weight:1000;color:#fff!important;line-height:1.1}
+.df-profile-stat span:last-child{font-size:clamp(10px,1.5vw,14px);color:#bfd5f3!important}
+.df-profile-stat:nth-child(1) .df-profile-stat-icon{color:#10d9ff}
+.df-profile-stat:nth-child(2) .df-profile-stat-icon{color:#ffe42e}
+.df-profile-stat:nth-child(3) .df-profile-stat-icon{color:#ff3154}
+.df-profile-section-title{margin-top:15px!important;padding:clamp(14px,2vw,22px)!important;border:2px solid transparent!important;border-bottom:0!important;border-radius:17px 17px 0 0!important;background:linear-gradient(#070d1c,#070d1c) padding-box,linear-gradient(100deg,#ff2148,#a51dff,#078cff) border-box!important;color:#fff!important;font-size:clamp(17px,2.5vw,24px)!important}
+.df-profile-details{padding:4px clamp(14px,2vw,22px) 14px!important;border:2px solid transparent!important;border-top:0!important;border-radius:0 0 17px 17px!important;background:linear-gradient(#070d1c,#070d1c) padding-box,linear-gradient(100deg,#ff2148,#a51dff,#078cff) border-box!important;box-shadow:0 0 18px #087bff20!important}
+.df-profile-row{grid-template-columns:minmax(112px,26%) 12px minmax(0,1fr)!important;gap:8px!important;padding:clamp(9px,1.5vw,14px) 0!important;font-size:clamp(12px,1.8vw,17px)!important;border-bottom:1px solid #19365d!important}
+.df-profile-row span:first-child{color:#8fc4ff!important}
+.df-profile-row span:nth-child(2){color:#a9caff!important}
+.df-profile-row b{color:#f4f7ff!important;overflow-wrap:anywhere}
+.df-profile-active{color:#00e58b!important}
+body.profile-page #logoutBtn{margin-top:15px!important;background:linear-gradient(100deg,#a80e2d,#174eaa)!important;color:#fff!important}
+body.profile-page #authCloseLogged{margin-top:9px!important;background:#17243a!important;border:1px solid #244a79!important;color:#e6f1ff!important}
+@media(max-width:560px){
+ body.profile-page #authModal{padding:10px!important}
+ .df-profile-banner{min-height:120px;margin-bottom:11px;padding:15px;border-radius:15px}
+ .df-profile-banner-copy{max-width:75%}
+ .df-profile-banner-art{width:70px;height:70px;border-radius:17px;font-size:40px}
+ .df-profile-heading{grid-template-columns:auto minmax(0,1fr)!important;gap:12px!important;padding:13px!important;border-radius:15px!important}
+ .df-profile-photo{width:82px!important;height:82px!important;flex-basis:82px!important}
+ .df-profile-heading-info .auth-name{font-size:clamp(20px,6vw,27px)!important}
+ body.profile-page .df-profile-tag{grid-column:1/-1;width:100%;padding:11px!important}
+ .df-profile-bio{font-size:12px}
+ .df-profile-stats{margin-top:10px;padding:8px 2px}
+ .df-profile-stat{padding:6px 3px}
+ .df-profile-row{grid-template-columns:minmax(90px,29%) 9px minmax(0,1fr)!important;gap:5px!important}
+}
+</style>
+
 </head><body>
 
 <div id="dfcraftIntro" role="status" aria-live="polite" aria-label="Memuat DFCraft">
@@ -2346,6 +2403,27 @@ window.dfInitialDataReady = loadRemoteAddons();
     </div>
 
     <div id="authLoggedIn" class="auth-profile df-profile-page">
+      <div class="df-profile-banner">
+        <div class="df-profile-banner-copy">
+          <div class="df-profile-banner-kicker">DFCRAFT • MEMBER AREA</div>
+          <h2>Profil <span>Pengguna</span></h2>
+          <p>Kelola akun dan lihat aktivitasmu di sini!</p>
+        </div>
+        <div class="df-profile-banner-art" aria-hidden="true">
+          <svg viewBox="0 0 128 128" role="presentation">
+            <path fill="#6b3827" d="M18 12h92v18H18zM10 25h108v14H10z"/>
+            <path fill="#b8794e" d="M25 37h78v58H25z"/>
+            <path fill="#8c5238" d="M25 37h78v9H25z"/>
+            <path fill="#fff" d="M37 55h20v13H37zM71 55h20v13H71z"/>
+            <path fill="#39d36d" d="M43 58h8v8h-8zM77 58h8v8h-8z"/>
+            <path fill="#222" d="M46 59h4v6h-4zM80 59h4v6h-4z"/>
+            <path fill="#d69a6c" d="M56 65h17v28H56z"/>
+            <path fill="#8b523b" d="M50 91h29v8H50z"/>
+            <path fill="#315d91" d="M17 100h94v24H17z"/>
+            <path fill="#4a79ae" d="M8 110h112v18H8z"/>
+          </svg>
+        </div>
+      </div>
       <div class="df-profile-heading">
         <div class="df-profile-photo-wrap">
           <div class="auth-avatar df-profile-photo" id="profileInitial">DF</div>
@@ -2354,8 +2432,14 @@ window.dfInitialDataReady = loadRemoteAddons();
         <div class="df-profile-heading-info">
           <div class="auth-name" id="profileName">DFCraft</div>
           <div class="auth-meta" id="profileMeta" data-i18n="member">Member</div>
-          <button type="button" class="df-profile-tag" id="openProfileEditBtn">✎ Edit Profil</button>
+          <div class="df-profile-bio">Penggemar Minecraft &amp; Add-on!</div>
         </div>
+        <button type="button" class="df-profile-tag" id="openProfileEditBtn">Edit Profil</button>
+      </div>
+      <div class="df-profile-stats" aria-label="Statistik akun">
+        <div class="df-profile-stat"><span class="df-profile-stat-icon" aria-hidden="true">⇩</span><strong id="profileStatDownloads">0</strong><span>Download</span></div>
+        <div class="df-profile-stat"><span class="df-profile-stat-icon" aria-hidden="true">☆</span><strong id="profileStatFavorites">—</strong><span>Favorit</span></div>
+        <div class="df-profile-stat"><span class="df-profile-stat-icon" aria-hidden="true">♥</span><strong id="profileStatRecommendations">0</strong><span>Rekomendasi</span></div>
       </div>
       <div class="df-profile-section-title">Informasi Akun</div>
       <div class="df-profile-details">
@@ -2477,6 +2561,13 @@ window.dfInitialDataReady = loadRemoteAddons();
           : 'Tidak tersedia';
       }
       $('profileContact').textContent=''+currentAppwriteUser.email+(prefs.phone?'  •  '+prefs.phone:'');
+      const profileDownloads=$('profileStatDownloads');
+      const profileFavorites=$('profileStatFavorites');
+      const profileRecommendations=$('profileStatRecommendations');
+      if(profileDownloads) profileDownloads.textContent=String(Array.isArray(downloads)?downloads.length:0);
+      // Fitur favorit belum tersedia pada versi ini, jadi tidak menampilkan angka rekaan.
+      if(profileFavorites) profileFavorites.textContent='—';
+      if(profileRecommendations) profileRecommendations.textContent=String(Array.isArray(window.dfRecommendationItems)?window.dfRecommendationItems.length:0);
       setProfileAvatar(getAvatarUrl(prefs.avatarFileId), username);
     }else{
       setProfileAvatar('', 'DF');
