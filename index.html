@@ -768,6 +768,29 @@ body.downloads-page #title{margin-top:0}
   }
   body.profile-page.df-profile-edit-collapsed .profile-edit { display:none !important; }
   body.profile-page #profileContact { display:none !important; }
+  body.profile-page.df-profile-edit-mode .df-profile-heading,
+  body.profile-page.df-profile-edit-mode .df-profile-section-title,
+  body.profile-page.df-profile-edit-mode .df-profile-details,
+  body.profile-page.df-profile-edit-mode #logoutBtn,
+  body.profile-page.df-profile-edit-mode #authCloseLogged,
+  body.profile-page.df-profile-edit-mode #profileCropEditor,
+  body.profile-page.df-profile-edit-mode #profileImageInput { display:none !important; }
+  body.profile-page.df-profile-edit-mode .profile-edit {
+    display:block !important; margin:0 auto !important; max-width:620px;
+    min-height:220px; padding:22px !important;
+  }
+  .df-change-photo-btn {
+    display:block; margin:14px auto 0; padding:9px 12px;
+    border:1px solid #22df54; border-radius:12px;
+    color:#62f52c; background:rgba(10,25,25,.85);
+    font-size:12px; font-weight:800; cursor:pointer;
+  }
+  .df-edit-screen-title { color:#fff; font-size:22px; font-weight:900; margin-bottom:18px; }
+  .df-edit-back-btn {
+    width:100%; margin-top:10px; padding:13px; border:1px solid #287dcc;
+    border-radius:12px; background:#17253a; color:#b8d8ff;
+    font-weight:800; font-size:15px;
+  }
   body.profile-page .profile-edit input { background:#080e1c; }
   body.profile-page .df-profile-tag {
     cursor:pointer; font:inherit; font-size:12px; font-weight:800;
@@ -2269,8 +2292,8 @@ window.dfInitialDataReady = loadRemoteAddons();
     <div id="authLoggedIn" class="auth-profile df-profile-page">
       <div class="df-profile-heading">
         <div class="df-profile-photo-wrap">
-          <div class="auth-avatar df-profile-photo" id="profileInitial" role="button" tabindex="0" title="Ganti foto profil" data-i18n-title="changeProfilePhoto">DF</div>
-          <span class="df-profile-photo-hint">Ketuk foto untuk mengganti</span>
+          <div class="auth-avatar df-profile-photo" id="profileInitial">DF</div>
+          <button type="button" class="df-change-photo-btn" id="changeProfilePhotoBtn">✎ Ganti Foto Profil</button>
         </div>
         <div class="df-profile-heading-info">
           <div class="auth-name" id="profileName">DFCraft</div>
@@ -2299,9 +2322,11 @@ window.dfInitialDataReady = loadRemoteAddons();
           <button type="button" id="applyCropBtn" data-i18n="applyCrop">Terapkan</button>
         </div>
       </div>
-      <div class="profile-edit">
+      <div class="profile-edit" id="profileEditScreen">
+        <div class="df-edit-screen-title">Edit Profil</div>
         <input id="profileNameInput" type="text" maxlength="40" autocomplete="nickname" data-i18n-placeholder="profileNamePlaceholder" placeholder="Nama profil">
         <button class="profile-save" id="saveProfileBtn" data-i18n="saveProfile">Simpan Profil</button>
+        <button type="button" class="df-edit-back-btn" id="backToProfileBtn">Kembali ke Profil</button>
         <div class="profile-msg" id="profileMsg"></div>
       </div>
       <div class="auth-note" id="profileContact"></div>
@@ -2451,6 +2476,7 @@ window.dfInitialDataReady = loadRemoteAddons();
     if(e.target.closest('#accountAvatar')){
       if(currentAppwriteUser){
         document.body.classList.add('profile-page','df-profile-edit-collapsed');
+        document.body.classList.remove('df-profile-edit-mode');
         $('authModal').style.display='block';
       }else{
         $('authModal').style.display='flex';
@@ -2459,14 +2485,19 @@ window.dfInitialDataReady = loadRemoteAddons();
     }
     if(e.target.closest('#authClose')||e.target.closest('#authCloseLogged')){
       $('authModal').style.display='none';
-      document.body.classList.remove('profile-page','df-profile-edit-collapsed');
+      document.body.classList.remove('profile-page','df-profile-edit-collapsed','df-profile-edit-mode');
     }
     if(e.target.closest('#openProfileEditBtn')){
+      document.body.classList.add('df-profile-edit-mode');
       document.body.classList.remove('df-profile-edit-collapsed');
-      const editSection=document.querySelector('#authLoggedIn .profile-edit');
-      if(editSection){
-        requestAnimationFrame(()=>editSection.scrollIntoView({behavior:'smooth',block:'center'}));
-      }
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+    if(e.target.closest('#backToProfileBtn')){
+      document.body.classList.remove('df-profile-edit-mode');
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+    if(e.target.closest('#changeProfilePhotoBtn')){
+      openProfileGallery();
     }
     if(e.target.closest('#tabLogin'))switchTab('login');
     if(e.target.closest('#tabRegister'))switchTab('register');
@@ -2634,7 +2665,6 @@ window.dfInitialDataReady = loadRemoteAddons();
     },'image/jpeg',0.9);
   });
 
-  $('profileInitial').addEventListener('click',openProfileGallery);
   $('profileName').addEventListener('click',function(){
     const input=$('profileNameInput');
     if(input){
@@ -2644,9 +2674,6 @@ window.dfInitialDataReady = loadRemoteAddons();
   });
   $('profileName').style.cursor='text';
 
-  $('profileInitial').addEventListener('keydown',function(e){
-    if(e.key==='Enter'||e.key===' '){e.preventDefault();openProfileGallery();}
-  });
 
   $('saveProfileBtn').addEventListener('click',async function(){
     if(!currentAppwriteUser){
