@@ -696,6 +696,89 @@ body.downloads-page #title{margin-top:0}
 }
 </style>
 
+
+<style id="dfcraft-profile-page-style">
+  body.profile-page { padding-bottom: 82px; }
+  body.profile-page .top,
+  body.profile-page .recommend-wrap,
+  body.profile-page .chips,
+  body.profile-page main.section,
+  body.profile-page .search-mode-results { display:none !important; }
+  body.profile-page #authModal {
+    position:static !important; inset:auto !important; z-index:auto !important;
+    display:block !important; min-height:calc(100vh - 82px);
+    padding:18px 16px 28px !important; overflow:visible !important;
+    align-items:stretch !important; justify-content:flex-start !important;
+    background:#050914 !important;
+  }
+  body.profile-page #authModal .auth-box {
+    width:100% !important; max-width:760px !important; max-height:none !important;
+    overflow:visible !important; margin:0 auto !important; padding:0 !important;
+    border-radius:0 !important; background:transparent !important; box-shadow:none !important;
+  }
+  body.profile-page #authLoggedOut { display:none !important; }
+  body.profile-page #authLoggedIn { display:block !important; }
+  .df-profile-page { color:#fff; }
+  .df-profile-heading {
+    display:flex; align-items:center; gap:18px; padding:22px 18px;
+    min-height:190px; border:2px solid #12cfff; border-left-color:#ff244c;
+    border-radius:20px; background:
+      radial-gradient(circle at 12% 50%,rgba(255,24,75,.2),transparent 36%),
+      radial-gradient(circle at 90% 20%,rgba(0,145,255,.2),transparent 42%),
+      linear-gradient(135deg,#090d20,#10132b 58%,#080d1b);
+    box-shadow:0 0 16px rgba(0,190,255,.28), inset 0 0 18px rgba(0,110,255,.12);
+  }
+  .df-profile-photo-wrap { flex:0 0 auto; text-align:center; }
+  .df-profile-photo {
+    width:126px !important; height:126px !important; flex:0 0 126px !important;
+    border:4px solid #f51cba; outline:3px solid #00cfff; outline-offset:4px;
+    box-shadow:0 0 18px rgba(0,207,255,.55),0 0 24px rgba(255,0,120,.3);
+    background:#18223a !important; color:#fff !important;
+  }
+  .df-profile-photo img { width:100%; height:100%; object-fit:cover; }
+  .df-profile-photo-hint { display:block; margin-top:13px; color:#a9c8ef; font-size:10px; }
+  .df-profile-heading-info { min-width:0; }
+  .df-profile-heading-info .auth-name { font-size:clamp(22px,5vw,32px); overflow-wrap:anywhere; }
+  .df-profile-heading-info .auth-meta { color:#c4d7f4 !important; font-size:14px; }
+  .df-profile-tag { display:inline-block; margin-top:12px; padding:7px 11px; border-radius:20px;
+    color:#ffe84b !important; background:rgba(255,215,0,.12); border:1px solid rgba(255,220,0,.5);
+    font-size:12px; font-weight:800; }
+  .df-profile-section-title {
+    margin:20px 0 0; padding:16px 18px; border:2px solid #168fff;
+    border-bottom:0; border-radius:18px 18px 0 0; background:#090e20;
+    font-size:20px; font-weight:900;
+  }
+  .df-profile-details {
+    padding:4px 18px 14px; border:2px solid #168fff; border-top:0;
+    border-radius:0 0 18px 18px; background:#090e20;
+    box-shadow:0 0 16px rgba(0,125,255,.18);
+  }
+  .df-profile-row {
+    display:grid; grid-template-columns:minmax(112px, .8fr) minmax(0,1.5fr);
+    gap:12px; padding:12px 0; border-bottom:1px solid rgba(68,130,210,.28);
+    font-size:15px; align-items:start;
+  }
+  .df-profile-row:last-child { border-bottom:0; }
+  .df-profile-row span { color:#9bcaff !important; }
+  .df-profile-row b { min-width:0; overflow-wrap:anywhere; font-weight:700; }
+  .df-profile-active { color:#20e58a !important; }
+  body.profile-page .profile-edit {
+    margin-top:16px; border:1px solid #1c7ed2; background:#0d1629;
+    border-radius:16px; padding:14px;
+  }
+  body.profile-page .profile-edit input { background:#080e1c; }
+  body.profile-page .auth-main, body.profile-page .auth-close {
+    border-radius:12px; min-height:48px;
+  }
+  body.profile-page #authCloseLogged { margin-top:9px; }
+  @media(max-width:480px) {
+    .df-profile-heading { gap:14px; padding:18px 13px; min-height:160px; }
+    .df-profile-photo { width:96px !important; height:96px !important; flex-basis:96px !important; }
+    .df-profile-photo-hint { max-width:105px; }
+    .df-profile-row { grid-template-columns:112px minmax(0,1fr); font-size:13px; gap:8px; }
+  }
+</style>
+
 </head><body>
 
 <div id="dfcraftIntro" role="status" aria-live="polite" aria-label="Memuat DFCraft">
@@ -2176,13 +2259,24 @@ window.dfInitialDataReady = loadRemoteAddons();
       <button class="auth-close" id="authClose" data-i18n="close">Tutup</button>
     </div>
 
-    <div id="authLoggedIn" class="auth-profile">
-      <div class="auth-card">
-        <div class="auth-avatar" id="profileInitial" role="button" tabindex="0" title="Ganti foto profil" data-i18n-title="changeProfilePhoto">DF</div>
-        <div>
-          <div class="auth-name" id="profileName">Dfcraft67</div>
-          <div class="auth-meta" id="profileMeta" data-i18n="member">Member</div>
+    <div id="authLoggedIn" class="auth-profile df-profile-page">
+      <div class="df-profile-heading">
+        <div class="df-profile-photo-wrap">
+          <div class="auth-avatar df-profile-photo" id="profileInitial" role="button" tabindex="0" title="Ganti foto profil" data-i18n-title="changeProfilePhoto">DF</div>
+          <span class="df-profile-photo-hint">Ketuk foto untuk mengganti</span>
         </div>
+        <div class="df-profile-heading-info">
+          <div class="auth-name" id="profileName">DFCraft</div>
+          <div class="auth-meta" id="profileMeta" data-i18n="member">Member</div>
+          <div class="df-profile-tag">✦ Profil Pengguna</div>
+        </div>
+      </div>
+      <div class="df-profile-section-title">Informasi Akun</div>
+      <div class="df-profile-details">
+        <div class="df-profile-row"><span>Username</span><b id="profileInfoUsername">—</b></div>
+        <div class="df-profile-row"><span>Email</span><b id="profileInfoEmail">—</b></div>
+        <div class="df-profile-row"><span>Bergabung Sejak</span><b id="profileJoined">—</b></div>
+        <div class="df-profile-row"><span>Status</span><b class="df-profile-active">● Aktif</b></div>
       </div>
       <input id="profileImageInput" type="file" accept="image/*" style="display:none">
       <div class="profile-crop" id="profileCropEditor">
@@ -2263,8 +2357,19 @@ window.dfInitialDataReady = loadRemoteAddons();
       $('profileName').textContent=username;
       $('profileNameInput').value=username;
       $('profileMeta').textContent='Member • Appwrite';
-      setProfileAvatar(getAvatarUrl(prefs.avatarFileId), username);
+      const infoUsername=$('profileInfoUsername');
+      const infoEmail=$('profileInfoEmail');
+      const infoJoined=$('profileJoined');
+      if(infoUsername) infoUsername.textContent=username;
+      if(infoEmail) infoEmail.textContent=currentAppwriteUser.email||'—';
+      if(infoJoined){
+        const joined=currentAppwriteUser.$createdAt ? new Date(currentAppwriteUser.$createdAt) : null;
+        infoJoined.textContent=joined && !isNaN(joined.getTime())
+          ? joined.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'})
+          : 'Tidak tersedia';
+      }
       $('profileContact').textContent=''+currentAppwriteUser.email+(prefs.phone?'  •  '+prefs.phone:'');
+      setProfileAvatar(getAvatarUrl(prefs.avatarFileId), username);
     }else{
       setProfileAvatar('', 'DF');
     }
@@ -2336,11 +2441,22 @@ window.dfInitialDataReady = loadRemoteAddons();
   }
 
   document.addEventListener('click',function(e){
-    if(e.target.closest('#accountAvatar')){$('authModal').style.display='flex';refresh();}
-    if(e.target.closest('#authClose')||e.target.closest('#authCloseLogged'))$('authModal').style.display='none';
+    if(e.target.closest('#accountAvatar')){
+      if(currentAppwriteUser){
+        document.body.classList.add('profile-page');
+        $('authModal').style.display='block';
+      }else{
+        $('authModal').style.display='flex';
+      }
+      refresh();
+    }
+    if(e.target.closest('#authClose')||e.target.closest('#authCloseLogged')){
+      $('authModal').style.display='none';
+      document.body.classList.remove('profile-page');
+    }
     if(e.target.closest('#tabLogin'))switchTab('login');
     if(e.target.closest('#tabRegister'))switchTab('register');
-    if(e.target.id==='authModal')$('authModal').style.display='none';
+    if(e.target.id==='authModal' && !document.body.classList.contains('profile-page'))$('authModal').style.display='none';
   });
   // Auth menggunakan REST API Appwrite secara langsung agar tidak terpengaruh
   // perbedaan format method SDK. Data akun tetap tersimpan di Appwrite.
