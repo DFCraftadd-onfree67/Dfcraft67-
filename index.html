@@ -896,6 +896,10 @@ body.profile-page .df-profile-tag:before{content:"✎ ";color:#ff3154}
 .df-profile-stat span:last-child{font-size:clamp(10px,1.5vw,14px);color:#bfd5f3!important}
 .df-profile-stat:nth-child(1) .df-profile-stat-icon{color:#10d9ff}
 .df-profile-stat:nth-child(2) .df-profile-stat-icon{color:#ffe42e}
+
+.df-profile-stats-note{margin:7px 4px 0;color:#8fa8c8;font-size:11px;line-height:1.45;text-align:center}
+.df-profile-stat:nth-child(1) .df-profile-stat-icon{color:#10d9ff}
+.df-profile-stat:nth-child(2) .df-profile-stat-icon{color:#36b8ff}
 .df-profile-stat:nth-child(3) .df-profile-stat-icon{color:#ff3154}
 .df-profile-section-title{margin-top:15px!important;padding:clamp(14px,2vw,22px)!important;border:2px solid transparent!important;border-bottom:0!important;border-radius:17px 17px 0 0!important;background:linear-gradient(#070d1c,#070d1c) padding-box,linear-gradient(100deg,#ff2148,#a51dff,#078cff) border-box!important;color:#fff!important;font-size:clamp(17px,2.5vw,24px)!important}
 .df-profile-details{padding:4px clamp(14px,2vw,22px) 14px!important;border:2px solid transparent!important;border-top:0!important;border-radius:0 0 17px 17px!important;background:linear-gradient(#070d1c,#070d1c) padding-box,linear-gradient(100deg,#ff2148,#a51dff,#078cff) border-box!important;box-shadow:0 0 18px #087bff20!important}
@@ -1032,7 +1036,7 @@ body.light .df-settings-social .df-social-icon{color:#555f6c}
 })();
 </script>
 
-<div class="about" data-i18n="about">DFCraft Web • Versi 67.9.32</div><div class="actions"><button class="cancel" id="closeSettings" data-i18n="close">Tutup</button></div></div></div><div id="modal" class="modal" style="display:none"><div class="box"><h2 data-i18n="addTitle">Tambah Add-On</h2><input id="name" data-i18n-placeholder="namePlaceholder" placeholder="Nama Add-On"><label class="file-label" for="image" data-i18n="chooseImage">Pilih gambar, GIF, atau video (maks. 10 detik)</label><input id="image" type="file" accept="image/*,video/*" style="display:none"><div id="imagePreview" class="image-preview" data-i18n="noImage">Belum ada media dipilih</div><input id="link" data-i18n-placeholder="mediafirePlaceholder" placeholder="Link MediaFire (harus sesuai kategori)"><div id="linkValidationStatus" style="margin-top:8px;font-size:13px;color:#aeb8c8"></div><select id="cat"><option>Add-Ons</option><option>Worlds</option><option>Texture Packs/Shader</option><option>Skin</option><option>Minecraft APK</option></select><div class="actions"><button class="cancel" id="cancel" data-i18n="cancel">Batal</button><button class="save" id="save" data-i18n="addButton">Tambahkan</button></div></div></div>
+<div class="about" data-i18n="about">DFCraft Web • Versi 67.9.43</div><div class="actions"><button class="cancel" id="closeSettings" data-i18n="close">Tutup</button></div></div></div><div id="modal" class="modal" style="display:none"><div class="box"><h2 data-i18n="addTitle">Tambah Add-On</h2><input id="name" data-i18n-placeholder="namePlaceholder" placeholder="Nama Add-On"><label class="file-label" for="image" data-i18n="chooseImage">Pilih gambar, GIF, atau video (maks. 10 detik)</label><input id="image" type="file" accept="image/*,video/*" style="display:none"><div id="imagePreview" class="image-preview" data-i18n="noImage">Belum ada media dipilih</div><input id="link" data-i18n-placeholder="mediafirePlaceholder" placeholder="Link MediaFire (harus sesuai kategori)"><div id="linkValidationStatus" style="margin-top:8px;font-size:13px;color:#aeb8c8"></div><select id="cat"><option>Add-Ons</option><option>Worlds</option><option>Texture Packs/Shader</option><option>Skin</option><option>Minecraft APK</option></select><div class="actions"><button class="cancel" id="cancel" data-i18n="cancel">Batal</button><button class="save" id="save" data-i18n="addButton">Tambahkan</button></div></div></div>
 <script>
 // Tidak ada Add-On contoh bawaan.
 let items=[];
@@ -1119,6 +1123,7 @@ async function loadRemoteAddons(){
     items=remote;
     appwriteReady=true;
     render();
+    if(typeof window.DFCraftRefreshProfileStats==='function')window.DFCraftRefreshProfileStats();
   } catch(e) {
     console.error("[DFCraft] Appwrite load gagal:", e);
     appwriteReady=false;
@@ -2435,11 +2440,12 @@ window.dfInitialDataReady = loadRemoteAddons();
         </div>
         <button type="button" class="df-profile-tag" id="openProfileEditBtn">Edit Profil</button>
       </div>
-      <div class="df-profile-stats" aria-label="Statistik akun">
-        <div class="df-profile-stat"><span class="df-profile-stat-icon" aria-hidden="true">⇩</span><strong id="profileStatDownloads">0</strong><span>Download</span></div>
-        <div class="df-profile-stat"><span class="df-profile-stat-icon" aria-hidden="true">☆</span><strong id="profileStatFavorites">—</strong><span>Favorit</span></div>
-        <div class="df-profile-stat"><span class="df-profile-stat-icon" aria-hidden="true">♥</span><strong id="profileStatRecommendations">0</strong><span>Rekomendasi</span></div>
+      <div class="df-profile-stats" aria-label="Statistik Add-On">
+        <div class="df-profile-stat"><span class="df-profile-stat-icon" aria-hidden="true">＋</span><strong id="profileStatAddons">0</strong><span>Add-On Ditambahkan</span></div>
+        <div class="df-profile-stat"><span class="df-profile-stat-icon" aria-hidden="true">⇩</span><strong id="profileStatDownloads">—</strong><span>Diunduh Pengguna</span></div>
+        <div class="df-profile-stat"><span class="df-profile-stat-icon" aria-hidden="true">♥</span><strong id="profileStatLikes">0</strong><span>Total Like</span></div>
       </div>
+      <div class="df-profile-stats-note" id="profileStatsNote">Jumlah unduhan dari pengguna lain belum dapat dihitung karena pencatatan unduhan global belum tersedia.</div>
       <div class="df-profile-section-title">Informasi Akun</div>
       <div class="df-profile-details">
         <div class="df-profile-row"><span>Username</span><b id="profileInfoUsername">—</b></div>
@@ -2535,6 +2541,36 @@ window.dfInitialDataReady = loadRemoteAddons();
       '/files/' + encodeURIComponent(fileId) + '/view?project=' + encodeURIComponent(APPWRITE_PROJECT_ID);
   }
 
+  async function refreshProfileStats(){
+    const addOnEl=$('profileStatAddons');
+    const downloadsEl=$('profileStatDownloads');
+    const likesEl=$('profileStatLikes');
+    const noteEl=$('profileStatsNote');
+    if(!currentAppwriteUser)return;
+
+    // Jumlah Add-On dihitung dari baris Appwrite milik akun yang sedang login.
+    const owned=Array.isArray(items)?items.filter(isAddonOwner):[];
+    if(addOnEl)addOnEl.textContent=String(owned.length);
+
+    // Versi sumber belum mempunyai tabel pencatatan unduhan global.
+    // Tanda — sengaja dipakai agar tidak mengarang angka unduhan pengguna lain.
+    if(downloadsEl)downloadsEl.textContent='—';
+    if(noteEl)noteEl.textContent='Unduhan pengguna lain belum tercatat secara global. Statistik ini akan aktif setelah tabel pencatatan unduhan Appwrite disiapkan.';
+
+    // Hitung Like yang benar-benar tersimpan pada tabel reaksi untuk Add-On milik akun ini.
+    if(likesEl)likesEl.textContent='…';
+    try{
+      const reactionPages=await Promise.all(owned.map(item=>listAddonReactions(item.id)));
+      const totalLikes=reactionPages.reduce((sum,rows)=>sum+rows.filter(row=>row.type==='like').length,0);
+      if(likesEl)likesEl.textContent=String(totalLikes);
+    }catch(error){
+      console.warn('[DFCraft] Statistik Like profil belum dapat dimuat:',error);
+      if(likesEl)likesEl.textContent='—';
+      if(noteEl)noteEl.textContent='Statistik Like belum dapat dimuat. Periksa koneksi dan konfigurasi tabel reaksi Appwrite.';
+    }
+  }
+  window.DFCraftRefreshProfileStats=refreshProfileStats;
+
   async function refresh(){
     try { currentAppwriteUser=await window.dfAppwriteAccount.get(); }
     catch(e){ currentAppwriteUser=null; }
@@ -2560,14 +2596,8 @@ window.dfInitialDataReady = loadRemoteAddons();
           : 'Tidak tersedia';
       }
       $('profileContact').textContent=''+currentAppwriteUser.email+(prefs.phone?'  •  '+prefs.phone:'');
-      const profileDownloads=$('profileStatDownloads');
-      const profileFavorites=$('profileStatFavorites');
-      const profileRecommendations=$('profileStatRecommendations');
-      if(profileDownloads) profileDownloads.textContent=String(Array.isArray(downloads)?downloads.length:0);
-      // Fitur favorit belum tersedia pada versi ini, jadi tidak menampilkan angka rekaan.
-      if(profileFavorites) profileFavorites.textContent='—';
-      if(profileRecommendations) profileRecommendations.textContent=String(Array.isArray(window.dfRecommendationItems)?window.dfRecommendationItems.length:0);
       setProfileAvatar(getAvatarUrl(prefs.avatarFileId), username);
+      refreshProfileStats();
     }else{
       setProfileAvatar('', 'DF');
     }
