@@ -799,7 +799,6 @@ body.downloads-page #title{margin-top:0}
   body.profile-page.df-profile-edit-mode .df-profile-details,
   body.profile-page.df-profile-edit-mode #logoutBtn,
   body.profile-page.df-profile-edit-mode #authCloseLogged,
-  body.profile-page.df-profile-edit-mode #profileCropEditor,
   body.profile-page.df-profile-edit-mode #profileImageInput { display:none !important; }
   body.profile-page.df-profile-edit-mode .profile-edit {
     display:block !important; margin:0 auto !important; max-width:620px;
@@ -818,6 +817,16 @@ body.downloads-page #title{margin-top:0}
   .df-edit-photo-btn {
     border:0; background:transparent; color:#20d9e8;
     font-size:16px; font-weight:800; padding:8px 14px; cursor:pointer;
+  }
+  body.profile-page.df-profile-edit-mode .profile-crop {
+    display:none; width:100%; box-sizing:border-box; margin:8px 0 18px;
+  }
+  body.profile-page.df-profile-edit-mode .profile-crop.show { display:block; }
+  body.profile-page.df-profile-edit-mode .crop-stage {
+    width:min(240px, 100%); aspect-ratio:1; height:auto;
+  }
+  body.profile-page.df-profile-edit-mode #profileCropCanvas {
+    width:100%; height:100%;
   }
   .df-edit-fields {
     display:grid; grid-template-columns:125px minmax(0,1fr); align-items:center;
@@ -2356,24 +2365,25 @@ window.dfInitialDataReady = loadRemoteAddons();
         <div class="df-profile-row"><span>Status</span><b class="df-profile-active">● Aktif</b></div>
       </div>
       <input id="profileImageInput" type="file" accept="image/*" style="display:none">
-      <div class="profile-crop" id="profileCropEditor">
-        <div class="crop-title" data-i18n="cropTitle">Atur Foto Profil</div>
-        <div class="crop-stage" id="profileCropStage">
-          <canvas id="profileCropCanvas" width="480" height="480"></canvas>
-        </div>
-        <div class="crop-help" data-i18n="cropHelp">Geser gambar untuk mengatur posisi</div>
-        <input class="crop-range" id="profileCropZoom" type="range" min="1" max="3" step="0.01" value="1">
-        <div class="crop-help" data-i18n="cropZoom">Gunakan slider untuk memperbesar / memperkecil</div>
-        <div class="crop-actions">
-          <button type="button" id="cancelCropBtn" data-i18n="cancelCrop">Batal</button>
-          <button type="button" id="applyCropBtn" data-i18n="applyCrop">Terapkan</button>
-        </div>
-      </div>
+
       <div class="profile-edit" id="profileEditScreen">
         <div class="df-edit-screen-title">Edit Profil</div>
         <div class="df-edit-photo-area">
           <div class="auth-avatar df-edit-avatar" id="profileEditAvatar">DF</div>
           <button type="button" class="df-edit-photo-btn" id="editScreenChangePhotoBtn">📷 Ubah foto</button>
+        </div>
+        <div class="profile-crop" id="profileCropEditor">
+          <div class="crop-title" data-i18n="cropTitle">Atur Foto Profil</div>
+          <div class="crop-stage" id="profileCropStage">
+            <canvas id="profileCropCanvas" width="480" height="480"></canvas>
+          </div>
+          <div class="crop-help" data-i18n="cropHelp">Geser gambar untuk mengatur posisi</div>
+          <input class="crop-range" id="profileCropZoom" type="range" min="1" max="3" step="0.01" value="1">
+          <div class="crop-help" data-i18n="cropZoom">Gunakan slider untuk memperbesar / memperkecil</div>
+          <div class="crop-actions">
+            <button type="button" id="cancelCropBtn" data-i18n="cancelCrop">Batal</button>
+            <button type="button" id="applyCropBtn" data-i18n="applyCrop">Terapkan</button>
+          </div>
         </div>
         <div class="df-edit-fields">
           <label for="profileNameInput">Nama pengguna</label>
