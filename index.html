@@ -766,7 +766,14 @@ body.downloads-page #title{margin-top:0}
     margin-top:16px; border:1px solid #1c7ed2; background:#0d1629;
     border-radius:16px; padding:14px;
   }
+  body.profile-page.df-profile-edit-collapsed .profile-edit { display:none !important; }
+  body.profile-page #profileContact { display:none !important; }
   body.profile-page .profile-edit input { background:#080e1c; }
+  body.profile-page .df-profile-tag {
+    cursor:pointer; font:inherit; font-size:12px; font-weight:800;
+    margin-top:12px; padding:9px 14px;
+  }
+  body.profile-page .df-profile-tag:active { transform:scale(.97); }
   body.profile-page .auth-main, body.profile-page .auth-close {
     border-radius:12px; min-height:48px;
   }
@@ -2268,7 +2275,7 @@ window.dfInitialDataReady = loadRemoteAddons();
         <div class="df-profile-heading-info">
           <div class="auth-name" id="profileName">DFCraft</div>
           <div class="auth-meta" id="profileMeta" data-i18n="member">Member</div>
-          <div class="df-profile-tag">✦ Profil Pengguna</div>
+          <button type="button" class="df-profile-tag" id="openProfileEditBtn">✎ Edit Profil</button>
         </div>
       </div>
       <div class="df-profile-section-title">Informasi Akun</div>
@@ -2443,7 +2450,7 @@ window.dfInitialDataReady = loadRemoteAddons();
   document.addEventListener('click',function(e){
     if(e.target.closest('#accountAvatar')){
       if(currentAppwriteUser){
-        document.body.classList.add('profile-page');
+        document.body.classList.add('profile-page','df-profile-edit-collapsed');
         $('authModal').style.display='block';
       }else{
         $('authModal').style.display='flex';
@@ -2452,7 +2459,14 @@ window.dfInitialDataReady = loadRemoteAddons();
     }
     if(e.target.closest('#authClose')||e.target.closest('#authCloseLogged')){
       $('authModal').style.display='none';
-      document.body.classList.remove('profile-page');
+      document.body.classList.remove('profile-page','df-profile-edit-collapsed');
+    }
+    if(e.target.closest('#openProfileEditBtn')){
+      document.body.classList.remove('df-profile-edit-collapsed');
+      const editSection=document.querySelector('#authLoggedIn .profile-edit');
+      if(editSection){
+        requestAnimationFrame(()=>editSection.scrollIntoView({behavior:'smooth',block:'center'}));
+      }
     }
     if(e.target.closest('#tabLogin'))switchTab('login');
     if(e.target.closest('#tabRegister'))switchTab('register');
