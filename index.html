@@ -777,7 +777,34 @@ body.downloads-page #title{margin-top:0}
   body.profile-page.df-profile-edit-mode #profileImageInput { display:none !important; }
   body.profile-page.df-profile-edit-mode .profile-edit {
     display:block !important; margin:0 auto !important; max-width:620px;
-    min-height:220px; padding:22px !important;
+    min-height:220px; padding:24px 20px !important;
+    border:1px solid #263b57; border-radius:22px;
+    background:#0b1020; box-shadow:0 12px 32px rgba(0,0,0,.28);
+  }
+  .df-edit-screen-title { font-size:26px; font-weight:900; color:#fff; margin:0 0 22px; }
+  .df-edit-photo-area { display:flex; flex-direction:column; align-items:center; gap:10px; padding:8px 0 24px; }
+  .df-edit-avatar {
+    width:116px !important; height:116px !important; flex:0 0 116px !important;
+    border-radius:50% !important; border:3px solid #12cfff;
+    outline:3px solid #e51aa8; outline-offset:4px;
+    box-shadow:0 0 20px rgba(0,207,255,.28);
+  }
+  .df-edit-photo-btn {
+    border:0; background:transparent; color:#20d9e8;
+    font-size:16px; font-weight:800; padding:8px 14px; cursor:pointer;
+  }
+  .df-edit-fields {
+    display:grid; grid-template-columns:125px minmax(0,1fr); align-items:center;
+    gap:12px; padding:18px 0; border-top:1px solid #263449; border-bottom:1px solid #263449;
+  }
+  .df-edit-fields label { color:#d0d7e3; font-size:15px; }
+  body.profile-page.df-profile-edit-mode .profile-edit input {
+    width:100%; min-width:0; background:#1d1d1f; color:#fff;
+    border:1px solid #41454d; border-radius:12px; padding:14px;
+  }
+  body.profile-page.df-profile-edit-mode .profile-save,
+  body.profile-page.df-profile-edit-mode .df-edit-back-btn {
+    min-height:52px; margin-top:16px; border-radius:13px; font-size:16px;
   }
   .df-change-photo-btn {
     display:block; margin:14px auto 0; padding:9px 12px;
@@ -2324,7 +2351,14 @@ window.dfInitialDataReady = loadRemoteAddons();
       </div>
       <div class="profile-edit" id="profileEditScreen">
         <div class="df-edit-screen-title">Edit Profil</div>
-        <input id="profileNameInput" type="text" maxlength="40" autocomplete="nickname" data-i18n-placeholder="profileNamePlaceholder" placeholder="Nama profil">
+        <div class="df-edit-photo-area">
+          <div class="auth-avatar df-edit-avatar" id="profileEditAvatar">DF</div>
+          <button type="button" class="df-edit-photo-btn" id="editScreenChangePhotoBtn">📷 Ubah foto</button>
+        </div>
+        <div class="df-edit-fields">
+          <label for="profileNameInput">Nama pengguna</label>
+          <input id="profileNameInput" type="text" maxlength="40" autocomplete="nickname" data-i18n-placeholder="profileNamePlaceholder" placeholder="Nama profil">
+        </div>
         <button class="profile-save" id="saveProfileBtn" data-i18n="saveProfile">Simpan Profil</button>
         <button type="button" class="df-edit-back-btn" id="backToProfileBtn">Kembali ke Profil</button>
         <div class="profile-msg" id="profileMsg"></div>
@@ -2366,6 +2400,18 @@ window.dfInitialDataReady = loadRemoteAddons();
         top.appendChild(img);
       }else{
         top.textContent=(username||'DF').slice(0,2).toUpperCase();
+      }
+    }
+    const editAvatar=$('profileEditAvatar');
+    if(editAvatar){
+      editAvatar.innerHTML='';
+      if(src){
+        const editImg=document.createElement('img');
+        editImg.src=src;
+        editImg.alt='';
+        editAvatar.appendChild(editImg);
+      }else{
+        editAvatar.textContent=(username||'DF').slice(0,2).toUpperCase();
       }
     }
   }
@@ -2494,7 +2540,11 @@ window.dfInitialDataReady = loadRemoteAddons();
     }
     if(e.target.closest('#backToProfileBtn')){
       document.body.classList.remove('df-profile-edit-mode');
+      document.body.classList.add('df-profile-edit-collapsed');
       window.scrollTo({top:0,behavior:'smooth'});
+    }
+    if(e.target.closest('#editScreenChangePhotoBtn')){
+      openProfileGallery();
     }
     if(e.target.closest('#changeProfilePhotoBtn')){
       openProfileGallery();
