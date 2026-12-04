@@ -147,6 +147,7 @@ const APPWRITE_PROJECT_ID = "6abc6d9e001123a213d1";
 const APPWRITE_DATABASE_ID = "6abc743a001179d7f44a";
 const APPWRITE_TABLE_ID = "6abc748400257575d303"; // Table: addons
 const APPWRITE_DOWNLOAD_LOGS_TABLE_ID = "6b11e63d00058888724f"; // Table: download_logs
+const APPWRITE_ADDON_STATS_TABLE_ID = "6b1335d00214705b3c2"; // Table: addon_stats
 // Table khusus reaksi: buat di Appwrite dengan kolom addonId, userId, type
 // dan unique index gabungan addonId + userId. Setelah dibuat, isi ID table di bawah.
 const APPWRITE_REACTIONS_TABLE_ID = "6ac73dea0010f4fcc80d";
@@ -293,7 +294,7 @@ async function dfRecordGlobalDownload(item){
   const payload = {
     addonId: String(item.id),
     addonName: String(item.name || "Add-On").slice(0,255),
-    userId: String((currentAppwriteUser && currentAppwriteUser.$id) || (isGuestMode ? "guest" : "anonymous")).slice(0,255),
+    userId: currentAppwriteUser ? "member" : (isGuestMode ? "guest" : "anonymous"),
     platform: /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) ? "mobile" : "desktop",
     status: "started"
   };
@@ -318,12 +319,29 @@ async function dfRecordGlobalDownload(item){
 }
 
 async function dfGetAddonDownloadCount(addonId){
-  const path = "/tablesdb/" + encodeURIComponent(APPWRITE_DATABASE_ID) +
+  // Utamakan ringkasan addon_stats jika baris statistik untuk Add-On ini sudah ada.
+  // Jika belum ada atau tabel ringkasan belum bisa dibaca, hitung dari download_logs.
+  const statsPath = "/tablesdb/" + encodeURIComponent(APPWRITE_DATABASE_ID) +
+    "/tables/" + encodeURIComponent(APPWRITE_ADDON_STATS_TABLE_ID) + "/rows";
+  const statsParams = new URLSearchParams();
+  statsParams.append("queries[]",JSON.stringify({method:"equal",attribute:"addonId",values:[String(addonId)]}));
+  statsParams.append("queries[]",JSON.stringify({method:"limit",values:[1]}));
+  try{
+    const statsResult = await appwriteJsonRequest(statsPath + "?" + statsParams.toString());
+    const statRow = Array.isArray(statsResult && statsResult.rows) ? statsResult.rows[0] : null;
+    if(statRow && statRow.downloadCount !== undefined && statRow.downloadCount !== null){
+      return Math.max(0, Number(statRow.downloadCount) || 0);
+    }
+  }catch(error){
+    console.warn("[DFCraft] Ringkasan addon_stats belum dapat dibaca; memakai download_logs:",error);
+  }
+
+  const logsPath = "/tablesdb/" + encodeURIComponent(APPWRITE_DATABASE_ID) +
     "/tables/" + encodeURIComponent(APPWRITE_DOWNLOAD_LOGS_TABLE_ID) + "/rows";
-  const params = new URLSearchParams();
-  params.append("queries[]",JSON.stringify({method:"equal",attribute:"addonId",values:[String(addonId)]}));
-  params.append("queries[]",JSON.stringify({method:"limit",values:[1]}));
-  const result = await appwriteJsonRequest(path + "?" + params.toString());
+  const logsParams = new URLSearchParams();
+  logsParams.append("queries[]",JSON.stringify({method:"equal",attribute:"addonId",values:[String(addonId)]}));
+  logsParams.append("queries[]",JSON.stringify({method:"limit",values:[1]}));
+  const result = await appwriteJsonRequest(logsPath + "?" + logsParams.toString());
   return Number(result && result.total) || 0;
 }
 
@@ -1092,7 +1110,7 @@ body.light .df-settings-social .df-social-icon{color:#555f6c}
 })();
 </script>
 
-<div class="about" data-i18n="about">DFCraft Web • Versi 67.9.44</div><div class="actions"><button class="cancel" id="closeSettings" data-i18n="close">Tutup</button></div></div></div><div id="modal" class="modal" style="display:none"><div class="box"><h2 data-i18n="addTitle">Tambah Add-On</h2><input id="name" data-i18n-placeholder="namePlaceholder" placeholder="Nama Add-On"><label class="file-label" for="image" data-i18n="chooseImage">Pilih gambar, GIF, atau video (maks. 10 detik)</label><input id="image" type="file" accept="image/*,video/*" style="display:none"><div id="imagePreview" class="image-preview" data-i18n="noImage">Belum ada media dipilih</div><input id="link" data-i18n-placeholder="mediafirePlaceholder" placeholder="Link MediaFire (harus sesuai kategori)"><div id="linkValidationStatus" style="margin-top:8px;font-size:13px;color:#aeb8c8"></div><select id="cat"><option>Add-Ons</option><option>Worlds</option><option>Texture Packs/Shader</option><option>Skin</option><option>Minecraft APK</option></select><div class="actions"><button class="cancel" id="cancel" data-i18n="cancel">Batal</button><button class="save" id="save" data-i18n="addButton">Tambahkan</button></div></div></div>
+<div class="about" data-i18n="about">DFCraft Web • Versi 67.9.45</div><div class="actions"><button class="cancel" id="closeSettings" data-i18n="close">Tutup</button></div></div></div><div id="modal" class="modal" style="display:none"><div class="box"><h2 data-i18n="addTitle">Tambah Add-On</h2><input id="name" data-i18n-placeholder="namePlaceholder" placeholder="Nama Add-On"><label class="file-label" for="image" data-i18n="chooseImage">Pilih gambar, GIF, atau video (maks. 10 detik)</label><input id="image" type="file" accept="image/*,video/*" style="display:none"><div id="imagePreview" class="image-preview" data-i18n="noImage">Belum ada media dipilih</div><input id="link" data-i18n-placeholder="mediafirePlaceholder" placeholder="Link MediaFire (harus sesuai kategori)"><div id="linkValidationStatus" style="margin-top:8px;font-size:13px;color:#aeb8c8"></div><select id="cat"><option>Add-Ons</option><option>Worlds</option><option>Texture Packs/Shader</option><option>Skin</option><option>Minecraft APK</option></select><div class="actions"><button class="cancel" id="cancel" data-i18n="cancel">Batal</button><button class="save" id="save" data-i18n="addButton">Tambahkan</button></div></div></div>
 <script>
 // Tidak ada Add-On contoh bawaan.
 let items=[];
@@ -1727,7 +1745,7 @@ $("settings").onclick=()=>{
 };
 $("closeSettings").onclick=()=>{closeWorkspacePages();page="home";current="Semua";render()};
 
-const DFCraft_VERSION = "67.9.35"; // Ubah satu nilai ini setiap rilis DFCraft.
+const DFCraft_VERSION = "67.9.45"; // Ubah satu nilai ini setiap rilis DFCraft.
 const translations={
  id:{
   all:"SEMUA",home:"Beranda",downloads:"Unduhan",add:"Tambah",settings:"Pengaturan",settingsTitle:"Pengaturan",
