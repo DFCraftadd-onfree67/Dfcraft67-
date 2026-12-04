@@ -146,6 +146,7 @@ const APPWRITE_ENDPOINT = "https://sgp.cloud.appwrite.io/v1";
 const APPWRITE_PROJECT_ID = "6abc6d9e001123a213d1";
 const APPWRITE_DATABASE_ID = "6abc743a001179d7f44a";
 const APPWRITE_TABLE_ID = "6abc748400257575d303"; // Table: addons
+const APPWRITE_DOWNLOAD_LOGS_TABLE_ID = "6b11e63d00058888724f"; // Table: download_logs
 // Table khusus reaksi: buat di Appwrite dengan kolom addonId, userId, type
 // dan unique index gabungan addonId + userId. Setelah dibuat, isi ID table di bawah.
 const APPWRITE_REACTIONS_TABLE_ID = "6ac73dea0010f4fcc80d";
@@ -282,6 +283,61 @@ async function createAddonRow(data) {
       })
     }
   );
+}
+
+// ===== PENCATATAN UNDUHAN GLOBAL =====
+// Satu baris dicatat setiap kali pengguna menekan tombol Download.
+// Ini menghitung permintaan/klik unduhan, bukan memastikan file selesai diunduh.
+async function dfRecordGlobalDownload(item){
+  if(!item || !item.id) return;
+  const payload = {
+    addonId: String(item.id),
+    addonName: String(item.name || "Add-On").slice(0,255),
+    userId: String((currentAppwriteUser && currentAppwriteUser.$id) || (isGuestMode ? "guest" : "anonymous")).slice(0,255),
+    platform: /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) ? "mobile" : "desktop",
+    status: "started"
+  };
+  const path = "/tablesdb/" + encodeURIComponent(APPWRITE_DATABASE_ID) +
+    "/tables/" + encodeURIComponent(APPWRITE_DOWNLOAD_LOGS_TABLE_ID) + "/rows";
+  try{
+    await appwriteJsonRequest(path,{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({rowId:Appwrite.ID.unique(),data:payload})
+    });
+    // Perbarui angka detail jika modal Add-On yang sama masih terbuka.
+    if(activeDetailItem && String(activeDetailItem.id)===String(item.id)){
+      await dfRefreshOneAddonDownloadCount(item.id);
+    }
+    if(typeof window.DFCraftRefreshProfileStats==="function"){
+      window.DFCraftRefreshProfileStats();
+    }
+  }catch(error){
+    console.warn("[DFCraft] Gagal mencatat unduhan global. Periksa izin Create pada tabel download_logs dan kolom tabel:",error);
+  }
+}
+
+async function dfGetAddonDownloadCount(addonId){
+  const path = "/tablesdb/" + encodeURIComponent(APPWRITE_DATABASE_ID) +
+    "/tables/" + encodeURIComponent(APPWRITE_DOWNLOAD_LOGS_TABLE_ID) + "/rows";
+  const params = new URLSearchParams();
+  params.append("queries[]",JSON.stringify({method:"equal",attribute:"addonId",values:[String(addonId)]}));
+  params.append("queries[]",JSON.stringify({method:"limit",values:[1]}));
+  const result = await appwriteJsonRequest(path + "?" + params.toString());
+  return Number(result && result.total) || 0;
+}
+
+async function dfRefreshOneAddonDownloadCount(addonId){
+  try{
+    const count = await dfGetAddonDownloadCount(addonId);
+    if(activeDetailItem && String(activeDetailItem.id)===String(addonId)){
+      dfSafeText("detailDownloads",count);
+    }
+    return count;
+  }catch(error){
+    console.warn("[DFCraft] Jumlah unduhan Add-On belum dapat dibaca:",error);
+    return null;
+  }
 }
 </script>
 
@@ -1036,7 +1092,7 @@ body.light .df-settings-social .df-social-icon{color:#555f6c}
 })();
 </script>
 
-<div class="about" data-i18n="about">DFCraft Web • Versi 67.9.43</div><div class="actions"><button class="cancel" id="closeSettings" data-i18n="close">Tutup</button></div></div></div><div id="modal" class="modal" style="display:none"><div class="box"><h2 data-i18n="addTitle">Tambah Add-On</h2><input id="name" data-i18n-placeholder="namePlaceholder" placeholder="Nama Add-On"><label class="file-label" for="image" data-i18n="chooseImage">Pilih gambar, GIF, atau video (maks. 10 detik)</label><input id="image" type="file" accept="image/*,video/*" style="display:none"><div id="imagePreview" class="image-preview" data-i18n="noImage">Belum ada media dipilih</div><input id="link" data-i18n-placeholder="mediafirePlaceholder" placeholder="Link MediaFire (harus sesuai kategori)"><div id="linkValidationStatus" style="margin-top:8px;font-size:13px;color:#aeb8c8"></div><select id="cat"><option>Add-Ons</option><option>Worlds</option><option>Texture Packs/Shader</option><option>Skin</option><option>Minecraft APK</option></select><div class="actions"><button class="cancel" id="cancel" data-i18n="cancel">Batal</button><button class="save" id="save" data-i18n="addButton">Tambahkan</button></div></div></div>
+<div class="about" data-i18n="about">DFCraft Web • Versi 67.9.44</div><div class="actions"><button class="cancel" id="closeSettings" data-i18n="close">Tutup</button></div></div></div><div id="modal" class="modal" style="display:none"><div class="box"><h2 data-i18n="addTitle">Tambah Add-On</h2><input id="name" data-i18n-placeholder="namePlaceholder" placeholder="Nama Add-On"><label class="file-label" for="image" data-i18n="chooseImage">Pilih gambar, GIF, atau video (maks. 10 detik)</label><input id="image" type="file" accept="image/*,video/*" style="display:none"><div id="imagePreview" class="image-preview" data-i18n="noImage">Belum ada media dipilih</div><input id="link" data-i18n-placeholder="mediafirePlaceholder" placeholder="Link MediaFire (harus sesuai kategori)"><div id="linkValidationStatus" style="margin-top:8px;font-size:13px;color:#aeb8c8"></div><select id="cat"><option>Add-Ons</option><option>Worlds</option><option>Texture Packs/Shader</option><option>Skin</option><option>Minecraft APK</option></select><div class="actions"><button class="cancel" id="cancel" data-i18n="cancel">Batal</button><button class="save" id="save" data-i18n="addButton">Tambahkan</button></div></div></div>
 <script>
 // Tidak ada Add-On contoh bawaan.
 let items=[];
@@ -1261,10 +1317,7 @@ async function refreshDetailStats(){
     return;
   }
   if(activeDetailItem!==itemAtStart)return;
-  let localStats={};
-  try{localStats=JSON.parse(localStorage.getItem("dfcraft_detail_stats_v1")||"{}")||{};}catch(e){}
-  const local=localStats[itemId]||{};
-  $("detailDownloads").textContent=Number(local.downloads)||0;
+  await dfRefreshOneAddonDownloadCount(itemId);
 }
 
 function formatDetailDate(value){
@@ -1423,13 +1476,8 @@ $("detailLikeBtn").onclick=()=>submitDetailReaction("like");
 $("detailDislikeBtn").onclick=()=>submitDetailReaction("dislike");
 $("detailDownloadBtn").onclick=()=>{
   if(!activeDetailItem)return;
-  let all={};
-  try{all=JSON.parse(localStorage.getItem("dfcraft_detail_stats_v1")||"{}");}catch(e){all={};}
-  const s=all[activeDetailItem.id]||{};
-  s.downloads=(Number(s.downloads)||0)+1;
-  all[activeDetailItem.id]=s;
-  localStorage.setItem("dfcraft_detail_stats_v1",JSON.stringify(all));
-  $("detailDownloads").textContent=s.downloads;
+  const item={...activeDetailItem};
+  dfRecordGlobalDownload(item);
 };
 
 function renderSearchMode(q){
@@ -1554,8 +1602,18 @@ async function deleteRemoteAddon(item){
   }
 }
 function bindDeleteButtons(){document.querySelectorAll(".delete").forEach(b=>b.onclick=async()=>{const id=b.dataset.id;const item=items.find(x=>x.id===id);if(!item)return;if(confirm(`Hapus Add-On "${item.name}"?`))await deleteRemoteAddon(item);})}
-function bindDownloadLinks(){document.querySelectorAll("[data-download-id]").forEach(a=>a.onclick=()=>{const id=a.dataset.downloadId;const item=items.find(x=>x.id===id);if(!item)return;downloads=downloads.filter(x=>x.id!==id);downloads.unshift({id:item.id,name:item.name,image:item.image,mediaType:item.mediaType||"image",link:item.link,cat:item.cat,downloadedAt:new Date().toISOString()});localStorage.setItem("dfcraft_web2_downloads",JSON.stringify(downloads));})}
-function downloadCardHTML(x){let date=new Date(x.downloadedAt);let when=isNaN(date)?"":date.toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"});return `<article class="download-card">${mediaHTML(x,"download-media")}<div class="download-body"><div class="download-name">${esc(x.name)}</div><div class="download-date">${t("downloaded")}: ${esc(when)}</div><div class="download-actions"><a class="redownload" href="${esc(x.link)}" target="_blank" rel="noopener">${t("downloadAgain")}</a><button class="remove-download" data-remove-download="${esc(x.id)}">${t("deleteHistory")}</button></div></div></article>`}
+function bindDownloadLinks(){
+  document.querySelectorAll("[data-download-id]").forEach(a=>a.onclick=()=>{
+    const id=a.dataset.downloadId;
+    const item=items.find(x=>String(x.id)===String(id));
+    if(!item)return;
+    downloads=downloads.filter(x=>String(x.id)!==String(id));
+    downloads.unshift({id:item.id,name:item.name,image:item.image,mediaType:item.mediaType||"image",link:item.link,cat:item.cat,downloadedAt:new Date().toISOString()});
+    localStorage.setItem("dfcraft_web2_downloads",JSON.stringify(downloads));
+    dfRecordGlobalDownload(item);
+  });
+}
+function downloadCardHTML(x){let date=new Date(x.downloadedAt);let when=isNaN(date)?"":date.toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"});return `<article class="download-card">${mediaHTML(x,"download-media")}<div class="download-body"><div class="download-name">${esc(x.name)}</div><div class="download-date">${t("downloaded")}: ${esc(when)}</div><div class="download-actions"><a class="redownload" href="${esc(x.link)}" target="_blank" rel="noopener" data-download-id="${esc(x.id)}">${t("downloadAgain")}</a><button class="remove-download" data-remove-download="${esc(x.id)}">${t("deleteHistory")}</button></div></div></article>`}
 function setActiveNav(activeId){
   document.querySelectorAll(".bottom .nav").forEach(n=>n.classList.remove("active"));
   const el=$(activeId);
@@ -2198,7 +2256,7 @@ $("save").onclick=async()=>{
     const creatorName=((currentAppwriteUser.prefs||{}).username || currentAppwriteUser.name || "DFCraft");
     const mediaType=(selectedImageFile.type||"").startsWith("video/")?"video":"image";
     items.unshift({id:row.$id,name,image:imageUrl,mediaType,link,cat,owner:currentAppwriteUser.$id,ownerName:creatorName,fileId:imageId,createdAt:row.$createdAt||new Date().toISOString()});
-    ["name","link"].forEach(id=>$(id).value="");if($("linkValidationStatus"))$("linkValidationStatus").textContent="";$("image").value="";selectedImageFile=null;$("imagePreview").textContent="Belum ada media dipilih";$("modal").style.display="none";page="home";render();
+    ["name","link"].forEach(id=>$(id).value="");if($("linkValidationStatus"))$("linkValidationStatus").textContent="";$("image").value="";selectedImageFile=null;$("imagePreview").textContent="Belum ada media dipilih";$("modal").style.display="none";page="home";render();if(typeof window.DFCraftRefreshProfileStats==="function")window.DFCraftRefreshProfileStats();
   } catch(e) {
     console.error("[DFCraft] Gagal menyimpan Add-On:",e);
     const detail=(e && e.message)?e.message:String(e||"Kesalahan tidak diketahui");
@@ -2552,10 +2610,19 @@ window.dfInitialDataReady = loadRemoteAddons();
     const owned=Array.isArray(items)?items.filter(isAddonOwner):[];
     if(addOnEl)addOnEl.textContent=String(owned.length);
 
-    // Versi sumber belum mempunyai tabel pencatatan unduhan global.
-    // Tanda — sengaja dipakai agar tidak mengarang angka unduhan pengguna lain.
-    if(downloadsEl)downloadsEl.textContent='—';
-    if(noteEl)noteEl.textContent='Unduhan pengguna lain belum tercatat secara global. Statistik ini akan aktif setelah tabel pencatatan unduhan Appwrite disiapkan.';
+    // Jumlah unduhan global dihitung dari tabel download_logs untuk semua Add-On milik akun ini.
+    if(downloadsEl)downloadsEl.textContent='…';
+    if(noteEl)noteEl.textContent='Menghitung catatan unduhan global…';
+    try{
+      const downloadCounts=await Promise.all(owned.map(item=>dfGetAddonDownloadCount(item.id)));
+      const totalDownloads=downloadCounts.reduce((sum,count)=>sum+(Number(count)||0),0);
+      if(downloadsEl)downloadsEl.textContent=String(totalDownloads);
+      if(noteEl)noteEl.textContent='Dihitung dari catatan klik tombol Download pada Add-On milik akun ini.';
+    }catch(error){
+      console.warn('[DFCraft] Statistik unduhan global belum dapat dimuat:',error);
+      if(downloadsEl)downloadsEl.textContent='—';
+      if(noteEl)noteEl.textContent='Statistik unduhan belum dapat dimuat. Periksa izin baca tabel download_logs dan kolom addonId.';
+    }
 
     // Hitung Like yang benar-benar tersimpan pada tabel reaksi untuk Add-On milik akun ini.
     if(likesEl)likesEl.textContent='…';
