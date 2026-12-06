@@ -342,13 +342,22 @@ async function dfGetAllDownloadLogs(){
   return allRows;
 }
 
+function dfGetLogColumn(row, key){
+  // TablesDB umumnya mengembalikan kolom di level teratas, tetapi
+  // beberapa bentuk respons dapat membungkus kolom di dalam data/columns.
+  if(!row) return undefined;
+  if(row[key] !== undefined && row[key] !== null) return row[key];
+  if(row.data && row.data[key] !== undefined && row.data[key] !== null) return row.data[key];
+  if(row.columns && row.columns[key] !== undefined && row.columns[key] !== null) return row.columns[key];
+  return undefined;
+}
+
 async function dfGetAddonDownloadCount(addonId){
   // Sumber utama adalah catatan klik yang benar-benar tersimpan di download_logs.
-  // addon_stats tidak dipakai sebagai angka utama karena nilai ringkasannya bisa
-  // masih 0 meskipun log unduhan sudah ada.
+  // Baca addonId dari bentuk respons TablesDB yang didukung.
   const rows = await dfGetAllDownloadLogs();
-  const target = String(addonId);
-  return rows.filter(row => String(row.addonId || "") === target).length;
+  const target = String(addonId || '').trim();
+  return rows.filter(row => String(dfGetLogColumn(row,'addonId') || '').trim() === target).length;
 }
 
 async function dfRefreshOneAddonDownloadCount(addonId){
@@ -1116,7 +1125,7 @@ body.light .df-settings-social .df-social-icon{color:#555f6c}
 })();
 </script>
 
-<div class="about" data-i18n="about">DFCraft Web • Versi 67.9.45</div><div class="actions"><button class="cancel" id="closeSettings" data-i18n="close">Tutup</button></div></div></div><div id="modal" class="modal" style="display:none"><div class="box"><h2 data-i18n="addTitle">Tambah Add-On</h2><input id="name" data-i18n-placeholder="namePlaceholder" placeholder="Nama Add-On"><label class="file-label" for="image" data-i18n="chooseImage">Pilih gambar, GIF, atau video (maks. 10 detik)</label><input id="image" type="file" accept="image/*,video/*" style="display:none"><div id="imagePreview" class="image-preview" data-i18n="noImage">Belum ada media dipilih</div><input id="link" data-i18n-placeholder="mediafirePlaceholder" placeholder="Link MediaFire (harus sesuai kategori)"><div id="linkValidationStatus" style="margin-top:8px;font-size:13px;color:#aeb8c8"></div><select id="cat"><option>Add-Ons</option><option>Worlds</option><option>Texture Packs/Shader</option><option>Skin</option><option>Minecraft APK</option></select><div class="actions"><button class="cancel" id="cancel" data-i18n="cancel">Batal</button><button class="save" id="save" data-i18n="addButton">Tambahkan</button></div></div></div>
+<div class="about" data-i18n="about">DFCraft Web • Versi 67.9.46</div><div class="actions"><button class="cancel" id="closeSettings" data-i18n="close">Tutup</button></div></div></div><div id="modal" class="modal" style="display:none"><div class="box"><h2 data-i18n="addTitle">Tambah Add-On</h2><input id="name" data-i18n-placeholder="namePlaceholder" placeholder="Nama Add-On"><label class="file-label" for="image" data-i18n="chooseImage">Pilih gambar, GIF, atau video (maks. 10 detik)</label><input id="image" type="file" accept="image/*,video/*" style="display:none"><div id="imagePreview" class="image-preview" data-i18n="noImage">Belum ada media dipilih</div><input id="link" data-i18n-placeholder="mediafirePlaceholder" placeholder="Link MediaFire (harus sesuai kategori)"><div id="linkValidationStatus" style="margin-top:8px;font-size:13px;color:#aeb8c8"></div><select id="cat"><option>Add-Ons</option><option>Worlds</option><option>Texture Packs/Shader</option><option>Skin</option><option>Minecraft APK</option></select><div class="actions"><button class="cancel" id="cancel" data-i18n="cancel">Batal</button><button class="save" id="save" data-i18n="addButton">Tambahkan</button></div></div></div>
 <script>
 // Tidak ada Add-On contoh bawaan.
 let items=[];
@@ -1751,7 +1760,7 @@ $("settings").onclick=()=>{
 };
 $("closeSettings").onclick=()=>{closeWorkspacePages();page="home";current="Semua";render()};
 
-const DFCraft_VERSION = "67.9.45"; // Ubah satu nilai ini setiap rilis DFCraft.
+const DFCraft_VERSION = "67.9.46"; // Ubah satu nilai ini setiap rilis DFCraft.
 const translations={
  id:{
   all:"SEMUA",home:"Beranda",downloads:"Unduhan",add:"Tambah",settings:"Pengaturan",settingsTitle:"Pengaturan",
@@ -2640,7 +2649,7 @@ window.dfInitialDataReady = loadRemoteAddons();
     try{
       const downloadRows=await dfGetAllDownloadLogs();
       const ownedIds=new Set(owned.map(item=>String(item.id)));
-      const totalDownloads=downloadRows.filter(row=>ownedIds.has(String(row.addonId||''))).length;
+      const totalDownloads=downloadRows.filter(row=>ownedIds.has(String(dfGetLogColumn(row,'addonId')||'').trim())).length;
       if(downloadsEl)downloadsEl.textContent=String(totalDownloads);
       if(noteEl)noteEl.textContent='Dihitung dari catatan klik tombol Download pada Add-On milik akun ini.';
     }catch(error){
