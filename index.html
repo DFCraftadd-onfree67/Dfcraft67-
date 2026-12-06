@@ -318,31 +318,37 @@ async function dfRecordGlobalDownload(item){
   }
 }
 
-async function dfGetAddonDownloadCount(addonId){
-  // Utamakan ringkasan addon_stats jika baris statistik untuk Add-On ini sudah ada.
-  // Jika belum ada atau tabel ringkasan belum bisa dibaca, hitung dari download_logs.
-  const statsPath = "/tablesdb/" + encodeURIComponent(APPWRITE_DATABASE_ID) +
-    "/tables/" + encodeURIComponent(APPWRITE_ADDON_STATS_TABLE_ID) + "/rows";
-  const statsParams = new URLSearchParams();
-  statsParams.append("queries[]",JSON.stringify({method:"equal",attribute:"addonId",values:[String(addonId)]}));
-  statsParams.append("queries[]",JSON.stringify({method:"limit",values:[1]}));
-  try{
-    const statsResult = await appwriteJsonRequest(statsPath + "?" + statsParams.toString());
-    const statRow = Array.isArray(statsResult && statsResult.rows) ? statsResult.rows[0] : null;
-    if(statRow && statRow.downloadCount !== undefined && statRow.downloadCount !== null){
-      return Math.max(0, Number(statRow.downloadCount) || 0);
-    }
-  }catch(error){
-    console.warn("[DFCraft] Ringkasan addon_stats belum dapat dibaca; memakai download_logs:",error);
-  }
-
-  const logsPath = "/tablesdb/" + encodeURIComponent(APPWRITE_DATABASE_ID) +
+async function dfGetAllDownloadLogs(){
+  // Baca log satu kali secara bertahap. Ini lebih aman daripada membuat
+  // ratusan request paralel untuk setiap Add-On milik akun.
+  const base = "/tablesdb/" + encodeURIComponent(APPWRITE_DATABASE_ID) +
     "/tables/" + encodeURIComponent(APPWRITE_DOWNLOAD_LOGS_TABLE_ID) + "/rows";
-  const logsParams = new URLSearchParams();
-  logsParams.append("queries[]",JSON.stringify({method:"equal",attribute:"addonId",values:[String(addonId)]}));
-  logsParams.append("queries[]",JSON.stringify({method:"limit",values:[1]}));
-  const result = await appwriteJsonRequest(logsPath + "?" + logsParams.toString());
-  return Number(result && result.total) || 0;
+  const pageSize = 100;
+  const allRows = [];
+  let offset = 0;
+  while(true){
+    const params = new URLSearchParams();
+    params.append("queries[]",JSON.stringify({method:"limit",values:[pageSize]}));
+    params.append("queries[]",JSON.stringify({method:"offset",values:[offset]}));
+    const result = await appwriteJsonRequest(base + "?" + params.toString());
+    if(!result || !Array.isArray(result.rows)){
+      throw new Error("Respons download_logs tidak memiliki daftar rows.");
+    }
+    allRows.push(...result.rows);
+    if(result.rows.length < pageSize) break;
+    offset += pageSize;
+    if(offset > 100000) throw new Error("Pagination download_logs melebihi batas aman.");
+  }
+  return allRows;
+}
+
+async function dfGetAddonDownloadCount(addonId){
+  // Sumber utama adalah catatan klik yang benar-benar tersimpan di download_logs.
+  // addon_stats tidak dipakai sebagai angka utama karena nilai ringkasannya bisa
+  // masih 0 meskipun log unduhan sudah ada.
+  const rows = await dfGetAllDownloadLogs();
+  const target = String(addonId);
+  return rows.filter(row => String(row.addonId || "") === target).length;
 }
 
 async function dfRefreshOneAddonDownloadCount(addonId){
@@ -2632,8 +2638,9 @@ window.dfInitialDataReady = loadRemoteAddons();
     if(downloadsEl)downloadsEl.textContent='…';
     if(noteEl)noteEl.textContent='Menghitung catatan unduhan global…';
     try{
-      const downloadCounts=await Promise.all(owned.map(item=>dfGetAddonDownloadCount(item.id)));
-      const totalDownloads=downloadCounts.reduce((sum,count)=>sum+(Number(count)||0),0);
+      const downloadRows=await dfGetAllDownloadLogs();
+      const ownedIds=new Set(owned.map(item=>String(item.id)));
+      const totalDownloads=downloadRows.filter(row=>ownedIds.has(String(row.addonId||''))).length;
       if(downloadsEl)downloadsEl.textContent=String(totalDownloads);
       if(noteEl)noteEl.textContent='Dihitung dari catatan klik tombol Download pada Add-On milik akun ini.';
     }catch(error){
