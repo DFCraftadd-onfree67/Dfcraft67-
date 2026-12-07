@@ -286,15 +286,32 @@ async function createAddonRow(data) {
   );
 }
 
-// ===== PENCATATAN UNDUHAN GLOBAL =====
-// Satu baris dicatat setiap kali pengguna menekan tombol Download.
-// Ini menghitung permintaan/klik unduhan, bukan memastikan file selesai diunduh.
+// ===== PENCATATAN PENGGUNA DOWNLOAD GLOBAL =====
+// Simpan identitas unik, bukan label umum "member" untuk semua akun.
+function dfGetDownloadIdentity(){
+  if(currentAppwriteUser && currentAppwriteUser.$id) return String(currentAppwriteUser.$id);
+  const storageKey='dfcraft_download_visitor_id_v1';
+  try{
+    let id=localStorage.getItem(storageKey);
+    if(!id){
+      id='visitor_'+(window.crypto && crypto.randomUUID ? crypto.randomUUID() :
+        (Date.now().toString(36)+'_'+Math.random().toString(36).slice(2)));
+      localStorage.setItem(storageKey,id);
+    }
+    return id;
+  }catch(error){
+    return 'session_'+(window.crypto && crypto.randomUUID ? crypto.randomUUID() :
+      (Date.now().toString(36)+'_'+Math.random().toString(36).slice(2)));
+  }
+}
+
+// Satu log dibuat saat tombol Download ditekan; ini mencatat klik/permintaan download.
 async function dfRecordGlobalDownload(item){
   if(!item || !item.id) return;
   const payload = {
     addonId: String(item.id),
     addonName: String(item.name || "Add-On").slice(0,255),
-    userId: currentAppwriteUser ? "member" : (isGuestMode ? "guest" : "anonymous"),
+    userId: dfGetDownloadIdentity(),
     platform: /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) ? "mobile" : "desktop",
     status: "started"
   };
@@ -2510,7 +2527,7 @@ window.dfInitialDataReady = loadRemoteAddons();
       </div>
       <div class="df-profile-stats" aria-label="Statistik Add-On">
         <div class="df-profile-stat"><span class="df-profile-stat-icon" aria-hidden="true">＋</span><strong id="profileStatAddons">0</strong><span>Add-On Ditambahkan</span></div>
-        <div class="df-profile-stat"><span class="df-profile-stat-icon" aria-hidden="true">⇩</span><strong id="profileStatDownloads">—</strong><span>Total Download</span></div>
+        <div class="df-profile-stat"><span class="df-profile-stat-icon" aria-hidden="true">⇩</span><strong id="profileStatDownloads">—</strong><span>Pengguna Download</span></div>
         <div class="df-profile-stat"><span class="df-profile-stat-icon" aria-hidden="true">♥</span><strong id="profileStatLikes">0</strong><span>Total Like</span></div>
       </div>
             <div class="df-profile-section-title">Informasi Akun</div>
@@ -2632,23 +2649,23 @@ window.dfInitialDataReady = loadRemoteAddons();
       const ownedNames=new Set(owned
         .map(item=>normalizeAddonName(item.name)).filter(Boolean));
 
-      const totalDownloads=downloadRows.filter(row=>{
+      const uniqueDownloaders=new Set();
+      downloadRows.forEach(row=>{
         const logId=String(dfGetLogColumn(row,'addonId')||'').trim();
         const logName=normalizeAddonName(dfGetLogColumn(row,'addonName'));
-
-        // Utamakan ID Add-On karena ID bersifat unik.
-        if(logId && ownedIds.has(logId)) return true;
-
-        // Cadangan untuk catatan lama atau ID yang tersimpan berbeda format:
-        // nama harus cocok dengan Add-On milik akun yang sedang login.
-        // Jangan menolak pencocokan nama hanya karena ID log dikenal sebagai
-        // baris Add-On lain; beberapa log lama menyimpan ID yang tidak konsisten.
-        if(logName && ownedNames.has(logName)) return true;
-
-        return false;
-      }).length;
-
-      if(downloadsEl)downloadsEl.textContent=String(totalDownloads);
+        const userId=String(dfGetLogColumn(row,'userId')||'').trim();
+        const belongsToOwnedAddon=(logId && ownedIds.has(logId)) ||
+          (logName && ownedNames.has(logName));
+        if(!belongsToOwnedAddon) return;
+        // Log lama memakai "member/guest/anonymous" sehingga tidak bisa
+        // membedakan orang yang berbeda; jangan salah menganggapnya orang unik.
+        if(!userId || ['member','guest','anonymous'].includes(userId.toLowerCase())) return;
+        // Pemilik akun tidak dihitung sebagai pengguna yang mengunduh Add-On sendiri.
+        if(currentAppwriteUser && userId===String(currentAppwriteUser.$id)) return;
+        uniqueDownloaders.add(userId);
+      });
+      const totalDownloaders=uniqueDownloaders.size;
+      if(downloadsEl)downloadsEl.textContent=String(totalDownloaders);
     }catch(error){
       console.warn('[DFCraft] Statistik unduhan global belum dapat dimuat:',error);
       if(downloadsEl)downloadsEl.textContent='—';
