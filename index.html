@@ -1125,7 +1125,7 @@ body.light .df-settings-social .df-social-icon{color:#555f6c}
 })();
 </script>
 
-<div class="about" data-i18n="about">DFCraft Web • Versi 67.9.46</div><div class="actions"><button class="cancel" id="closeSettings" data-i18n="close">Tutup</button></div></div></div><div id="modal" class="modal" style="display:none"><div class="box"><h2 data-i18n="addTitle">Tambah Add-On</h2><input id="name" data-i18n-placeholder="namePlaceholder" placeholder="Nama Add-On"><label class="file-label" for="image" data-i18n="chooseImage">Pilih gambar, GIF, atau video (maks. 10 detik)</label><input id="image" type="file" accept="image/*,video/*" style="display:none"><div id="imagePreview" class="image-preview" data-i18n="noImage">Belum ada media dipilih</div><input id="link" data-i18n-placeholder="mediafirePlaceholder" placeholder="Link MediaFire (harus sesuai kategori)"><div id="linkValidationStatus" style="margin-top:8px;font-size:13px;color:#aeb8c8"></div><select id="cat"><option>Add-Ons</option><option>Worlds</option><option>Texture Packs/Shader</option><option>Skin</option><option>Minecraft APK</option></select><div class="actions"><button class="cancel" id="cancel" data-i18n="cancel">Batal</button><button class="save" id="save" data-i18n="addButton">Tambahkan</button></div></div></div>
+<div class="about" data-i18n="about">DFCraft Web • Versi 67.9.47</div><div class="actions"><button class="cancel" id="closeSettings" data-i18n="close">Tutup</button></div></div></div><div id="modal" class="modal" style="display:none"><div class="box"><h2 data-i18n="addTitle">Tambah Add-On</h2><input id="name" data-i18n-placeholder="namePlaceholder" placeholder="Nama Add-On"><label class="file-label" for="image" data-i18n="chooseImage">Pilih gambar, GIF, atau video (maks. 10 detik)</label><input id="image" type="file" accept="image/*,video/*" style="display:none"><div id="imagePreview" class="image-preview" data-i18n="noImage">Belum ada media dipilih</div><input id="link" data-i18n-placeholder="mediafirePlaceholder" placeholder="Link MediaFire (harus sesuai kategori)"><div id="linkValidationStatus" style="margin-top:8px;font-size:13px;color:#aeb8c8"></div><select id="cat"><option>Add-Ons</option><option>Worlds</option><option>Texture Packs/Shader</option><option>Skin</option><option>Minecraft APK</option></select><div class="actions"><button class="cancel" id="cancel" data-i18n="cancel">Batal</button><button class="save" id="save" data-i18n="addButton">Tambahkan</button></div></div></div>
 <script>
 // Tidak ada Add-On contoh bawaan.
 let items=[];
@@ -1760,7 +1760,7 @@ $("settings").onclick=()=>{
 };
 $("closeSettings").onclick=()=>{closeWorkspacePages();page="home";current="Semua";render()};
 
-const DFCraft_VERSION = "67.9.46"; // Ubah satu nilai ini setiap rilis DFCraft.
+const DFCraft_VERSION = "67.9.47"; // Ubah satu nilai ini setiap rilis DFCraft.
 const translations={
  id:{
   all:"SEMUA",home:"Beranda",downloads:"Unduhan",add:"Tambah",settings:"Pengaturan",settingsTitle:"Pengaturan",
@@ -1769,7 +1769,7 @@ const translations={
   addOns:"ADD-ONS",worlds:"Worlds",textures:"Texture Packs/Shader",skins:"Skin",minecraftApk:"Minecraft APK",
   download:"Download",downloadAgain:"Download Lagi",delete:"Hapus Add-On",deleteHistory:"Hapus",
   empty:"Belum ada item.",emptyDownloads:"Belum ada Add-On yang diunduh. Tekan tombol Download pada Add-On untuk memasukkannya ke sini.",
-  downloaded:"Diunduh",about:"DFCraft Web • Versi 67.9.31",confirmClear:"Hapus semua riwayat Unduhan?",
+  downloaded:"Diunduh",about:"DFCraft Web • Versi 67.9.47",confirmClear:"Hapus semua riwayat Unduhan?",
   confirmReset:"Reset semua data DFCraft? Data Add-On dan riwayat Unduhan akan dihapus.",
   searchCategory:"🔎 Pilih Kategori",searchAll:"Semua",searchAddOns:"Add-Ons",searchWorlds:"Worlds",
   searchTextures:"Texture Packs/Shader",searchSkin:"Skin",searchApk:"Minecraft APK",
@@ -1847,7 +1847,7 @@ const translations={
   addOns:"ADD-ONS",worlds:"Dunia",textures:"Texture Packs/Shader",skins:"Skin",minecraftApk:"APK Minecraft",
   download:"Muat Turun",downloadAgain:"Muat Turun Lagi",delete:"Padam Add-On",deleteHistory:"Padam",
   empty:"Tiada item lagi.",emptyDownloads:"Belum ada Add-On dimuat turun. Tekan Muat Turun pada Add-On untuk menambahkannya di sini.",
-  downloaded:"Dimuat turun",about:"DFCraft Web • Versi 67.9.31",confirmClear:"Padam semua sejarah muat turun?",
+  downloaded:"Dimuat turun",about:"DFCraft Web • Versi 67.9.47",confirmClear:"Padam semua sejarah muat turun?",
   confirmReset:"Tetapkan semula semua data DFCraft? Add-On dan sejarah muat turun akan dipadam.",
   searchCategory:"🔎 Pilih Kategori",searchAll:"Semua",searchAddOns:"Add-Ons",searchWorlds:"Dunia",
   searchTextures:"Texture Packs/Shader",searchSkin:"Skin",searchApk:"APK Minecraft",
@@ -2648,10 +2648,27 @@ window.dfInitialDataReady = loadRemoteAddons();
     if(noteEl)noteEl.textContent='Menghitung catatan unduhan global…';
     try{
       const downloadRows=await dfGetAllDownloadLogs();
-      const ownedIds=new Set(owned.map(item=>String(item.id)));
-      const totalDownloads=downloadRows.filter(row=>ownedIds.has(String(dfGetLogColumn(row,'addonId')||'').trim())).length;
+
+      // Cocokkan dengan ID terlebih dahulu. Jika ID pada log lama sudah tidak
+      // ada di daftar Add-On yang dimuat, gunakan nama Add-On sebagai cadangan.
+      const ownedIds=new Set(owned.map(item=>String(item.id||'').trim()).filter(Boolean));
+      const knownIds=new Set((Array.isArray(items)?items:[])
+        .map(item=>String(item.id||'').trim()).filter(Boolean));
+      const normalizeAddonName=value=>String(value||'').trim().toLocaleLowerCase();
+      const ownedNames=new Set(owned
+        .map(item=>normalizeAddonName(item.name)).filter(Boolean));
+
+      const totalDownloads=downloadRows.filter(row=>{
+        const logId=String(dfGetLogColumn(row,'addonId')||'').trim();
+        if(logId && ownedIds.has(logId)) return true;
+        // Jangan hitung log milik Add-On lain yang ID-nya masih dikenali.
+        if(logId && knownIds.has(logId)) return false;
+        const logName=normalizeAddonName(dfGetLogColumn(row,'addonName'));
+        return !!logName && ownedNames.has(logName);
+      }).length;
+
       if(downloadsEl)downloadsEl.textContent=String(totalDownloads);
-      if(noteEl)noteEl.textContent='Dihitung dari catatan klik tombol Download pada Add-On milik akun ini.';
+      if(noteEl)noteEl.textContent='Dihitung dari ID Add-On; nama digunakan sebagai pencocokan cadangan untuk catatan lama.';
     }catch(error){
       console.warn('[DFCraft] Statistik unduhan global belum dapat dimuat:',error);
       if(downloadsEl)downloadsEl.textContent='—';
