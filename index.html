@@ -10,25 +10,7 @@
 
 
 <title>DFCraft Add-on Minecraft</title><style>
-/* DFCraft custom text color: target text only, not icons or decorative UI. */
-body {
-  color: var(--df-user-text, #ffffff);
-}
-body :is(h1,h2,h3,h4,h5,h6,p,span,strong,b,em,label,small,li,a,button,
-  .setting-label,.setting-action,.about,.nav-item,.tab,.card-title,.card-name,
-  .section-title,.modal-title,.description,.meta,.username,.download-title,
-  .settings-box,.auth-box,.empty-state) {
-  color: var(--df-user-text, #ffffff) !important;
-}
-input:not([type="color"]), textarea, select {
-  color: var(--df-user-text, #ffffff) !important;
-}
-input::placeholder, textarea::placeholder {
-  color: var(--df-user-text, #ffffff) !important;
-  opacity: .72;
-}
-
-*{box-sizing:border-box}body{margin:0;background:var(--df-user-bg,#10151b);color:var(--df-user-text,#fff);font-family:Arial,sans-serif;padding-bottom:82px}.top{display:flex;gap:10px;padding:18px}.search{flex:1;background:#292e36;border:0;border-radius:30px;padding:16px 20px;color:#fff;font-size:18px;outline:0}.avatar{width:52px;height:52px;min-width:52px;min-height:52px;flex:0 0 52px;border-radius:50%;overflow:hidden;background:#293852;display:grid;place-items:center;font-weight:bold}.account-avatar{aspect-ratio:1/1}.recommend-wrap{padding:0 18px 20px}.recommend-title{font-size:20px;font-weight:bold;margin:0 0 12px}
+*{box-sizing:border-box}body{margin:0;background:#10151b;color:#fff;font-family:Arial,sans-serif;padding-bottom:82px}.top{display:flex;gap:10px;padding:18px}.search{flex:1;background:#292e36;border:0;border-radius:30px;padding:16px 20px;color:#fff;font-size:18px;outline:0}.avatar{width:52px;height:52px;min-width:52px;min-height:52px;flex:0 0 52px;border-radius:50%;overflow:hidden;background:#293852;display:grid;place-items:center;font-weight:bold}.account-avatar{aspect-ratio:1/1}.recommend-wrap{padding:0 18px 20px}.recommend-title{font-size:20px;font-weight:bold;margin:0 0 12px}
 .recommend-title{display:flex;align-items:center;gap:8px}
 .df-ui-icon{width:22px;height:22px;flex:0 0 22px;display:inline-block;fill:currentColor;vertical-align:middle}
 .df-star-icon{width:24px;height:24px;flex-basis:24px}
@@ -37,7 +19,7 @@ input::placeholder, textarea::placeholder {
 .delete{display:flex;align-items:center;justify-content:center;gap:7px}
 .delete:before{content:"";display:inline-block;width:12px;height:13px;border:2px solid currentColor;border-top:0;border-radius:0 0 2px 2px;position:relative;flex:none}
 .delete:after{content:"";display:inline-block;width:16px;height:2px;background:currentColor;position:absolute;transform:translateY(-8px);opacity:.95}
-.recommend{display:flex;gap:13px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding-bottom:6px;-ms-overflow-style:none;scrollbar-width:none}.recommend::-webkit-scrollbar{display:none}.recommend .recommend-image{cursor:pointer;min-width:78%;max-width:78%;scroll-snap-align:start;border-radius:16px;overflow:hidden;background:#1c222a;display:block}.recommend .recommend-image img{width:100%;aspect-ratio:1.8;object-fit:cover;display:block}.chips{display:flex;gap:10px;overflow:auto;padding:0 18px 20px}.chip{white-space:nowrap;padding:12px 17px;border-radius:24px;border:1px solid #425064;background:#202832;color:#a9caff;font-weight:bold}.section{padding:0 18px}.title{font-size:20px;font-weight:bold;margin:5px 0 13px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}.card{background:#1c222a;border-radius:14px;overflow:hidden;cursor:pointer}.card img{width:100%;aspect-ratio:1.4;object-fit:cover;background:#303844}.body{padding:11px}.name{font-weight:bold;font-size:15px}.meta{font-size:12px;color:#9da9b8;margin-top:5px}.download{display:block;text-align:center;text-decoration:none;color:#07111d;background:#9fc5ff;padding:9px;border-radius:9px;margin-top:10px;font-weight:bold;font-size:12px}.delete{display:block;width:100%;border:0;color:#fff;background:#b83b46;padding:9px;border-radius:9px;margin-top:8px;font-weight:bold;font-size:12px;cursor:pointer}.empty{padding:25px;color:#919dac}.download-card{background:#1c222a;border-radius:14px;overflow:hidden}.download-card img{width:100%;aspect-ratio:1.4;object-fit:cover;background:#303844}.download-body{padding:11px}.download-name{font-weight:bold;font-size:15px}.download-date{font-size:12px;color:#9da9b8;margin-top:5px}.download-actions{display:flex;gap:8px;margin-top:10px}.download-actions a,.download-actions button{flex:1;text-align:center;text-decoration:none;border:0;padding:9px;border-radius:9px;font-weight:bold;font-size:12px;cursor:pointer}.redownload{color:#07111d;background:#9fc5ff}.remove-download{color:#fff;background:#b83b46}.bottom{position:fixed;bottom:0;left:0;right:0;height:78px;background:#20252d;border-top:1px solid #303844;display:flex;justify-content:space-around}.nav{border:0;background:transparent;color:#c5ccd7;min-width:70px}.nav b{display:block;font-size:27px}.nav.active{color:#a9caff}.modal{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:20px}.box{width:100%;max-width:430px;background:#1b222b;border-radius:20px;padding:20px}.box input,.box select{width:100%;margin:6px 0;padding:12px;border-radius:10px;border:1px solid #3c4858;background:#10151b;color:#fff}.file-label{display:block;width:100%;margin:6px 0;padding:12px;border-radius:10px;border:1px solid #3c4858;background:#10151b;color:#fff;text-align:left;cursor:pointer}.image-preview{width:100%;min-height:48px;margin:6px 0;padding:10px;border-radius:10px;border:1px dashed #3c4858;color:#919dac;font-size:13px;text-align:center}.image-preview img{max-width:100%;max-height:180px;border-radius:8px;display:block;margin:auto}.actions{display:flex;gap:10px;margin-top:10px}.actions button{flex:1;padding:12px;border:0;border-radius:10px;font-weight:bold}.cancel{background:#343d49;color:#fff}.save{background:#9fc5ff}@media(max-width:420px){.grid{gap:10px}}.settings-box{max-height:85vh;overflow:auto}.setting-color{display:block;width:100%;height:48px;padding:5px;border:1px solid #3c4858;border-radius:12px;background:#10151b;cursor:pointer}.setting-label{display:block;font-size:13px;color:#9da9b8;margin:12px 0 4px}.setting-action{width:100%;padding:12px;margin-top:9px;border:0;border-radius:10px;background:#293544;color:#fff;font-weight:bold;text-align:left;cursor:pointer}.setting-action.danger{background:#5b2930}.about{margin-top:15px;padding:12px;border-radius:10px;background:#141a21;color:#9da9b8;font-size:12px;text-align:center}body.light{background:var(--df-user-bg,#f2f4f7);color:var(--df-user-text,#18202a)}body.light .setting-color{background:#fff}body.light .search,body.light .box input,body.light .box select,body.light .file-label{background:#fff;color:#18202a;border-color:#c5ccd7}body.light .chip{background:#fff;color:#315d9d;border-color:#aab6c7}body.light .card,body.light .download-card{background:#fff}body.light .meta,body.light .download-date{color:#667383}body.light .bottom{background:#fff;border-color:#d5dbe3}body.light .nav{color:#4e5a68}body.light .nav.active{color:#315d9d}body.light .box{background:#fff;color:#18202a}body.light .about{background:#eef1f5}body.light .recommend .recommend-image{background:#e4e8ee}body.light .title{color:#18202a}body.light .recommend-title{color:#18202a}@media(max-width:420px){.grid{gap:10px}}
+.recommend{display:flex;gap:13px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding-bottom:6px;-ms-overflow-style:none;scrollbar-width:none}.recommend::-webkit-scrollbar{display:none}.recommend .recommend-image{cursor:pointer;min-width:78%;max-width:78%;scroll-snap-align:start;border-radius:16px;overflow:hidden;background:#1c222a;display:block}.recommend .recommend-image img{width:100%;aspect-ratio:1.8;object-fit:cover;display:block}.chips{display:flex;gap:10px;overflow:auto;padding:0 18px 20px}.chip{white-space:nowrap;padding:12px 17px;border-radius:24px;border:1px solid #425064;background:#202832;color:#a9caff;font-weight:bold}.section{padding:0 18px}.title{font-size:20px;font-weight:bold;margin:5px 0 13px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}.card{background:#1c222a;border-radius:14px;overflow:hidden;cursor:pointer}.card img{width:100%;aspect-ratio:1.4;object-fit:cover;background:#303844}.body{padding:11px}.name{font-weight:bold;font-size:15px}.meta{font-size:12px;color:#9da9b8;margin-top:5px}.download{display:block;text-align:center;text-decoration:none;color:#07111d;background:#9fc5ff;padding:9px;border-radius:9px;margin-top:10px;font-weight:bold;font-size:12px}.delete{display:block;width:100%;border:0;color:#fff;background:#b83b46;padding:9px;border-radius:9px;margin-top:8px;font-weight:bold;font-size:12px;cursor:pointer}.empty{padding:25px;color:#919dac}.download-card{background:#1c222a;border-radius:14px;overflow:hidden}.download-card img{width:100%;aspect-ratio:1.4;object-fit:cover;background:#303844}.download-body{padding:11px}.download-name{font-weight:bold;font-size:15px}.download-date{font-size:12px;color:#9da9b8;margin-top:5px}.download-actions{display:flex;gap:8px;margin-top:10px}.download-actions a,.download-actions button{flex:1;text-align:center;text-decoration:none;border:0;padding:9px;border-radius:9px;font-weight:bold;font-size:12px;cursor:pointer}.redownload{color:#07111d;background:#9fc5ff}.remove-download{color:#fff;background:#b83b46}.bottom{position:fixed;bottom:0;left:0;right:0;height:78px;background:#20252d;border-top:1px solid #303844;display:flex;justify-content:space-around}.nav{border:0;background:transparent;color:#c5ccd7;min-width:70px}.nav b{display:block;font-size:27px}.nav.active{color:#a9caff}.modal{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:20px}.box{width:100%;max-width:430px;background:#1b222b;border-radius:20px;padding:20px}.box input,.box select{width:100%;margin:6px 0;padding:12px;border-radius:10px;border:1px solid #3c4858;background:#10151b;color:#fff}.file-label{display:block;width:100%;margin:6px 0;padding:12px;border-radius:10px;border:1px solid #3c4858;background:#10151b;color:#fff;text-align:left;cursor:pointer}.image-preview{width:100%;min-height:48px;margin:6px 0;padding:10px;border-radius:10px;border:1px dashed #3c4858;color:#919dac;font-size:13px;text-align:center}.image-preview img{max-width:100%;max-height:180px;border-radius:8px;display:block;margin:auto}.actions{display:flex;gap:10px;margin-top:10px}.actions button{flex:1;padding:12px;border:0;border-radius:10px;font-weight:bold}.cancel{background:#343d49;color:#fff}.save{background:#9fc5ff}@media(max-width:420px){.grid{gap:10px}}.settings-box{max-height:85vh;overflow:auto}.setting-label{display:block;font-size:13px;color:#9da9b8;margin:12px 0 4px}.setting-action{width:100%;padding:12px;margin-top:9px;border:0;border-radius:10px;background:#293544;color:#fff;font-weight:bold;text-align:left;cursor:pointer}.setting-action.danger{background:#5b2930}.about{margin-top:15px;padding:12px;border-radius:10px;background:#141a21;color:#9da9b8;font-size:12px;text-align:center}body.light{background:#f2f4f7;color:#18202a}body.light .search,body.light .box input,body.light .box select,body.light .file-label{background:#fff;color:#18202a;border-color:#c5ccd7}body.light .chip{background:#fff;color:#315d9d;border-color:#aab6c7}body.light .card,body.light .download-card{background:#fff}body.light .meta,body.light .download-date{color:#667383}body.light .bottom{background:#fff;border-color:#d5dbe3}body.light .nav{color:#4e5a68}body.light .nav.active{color:#315d9d}body.light .box{background:#fff;color:#18202a}body.light .about{background:#eef1f5}body.light .recommend .recommend-image{background:#e4e8ee}body.light .title{color:#18202a}body.light .recommend-title{color:#18202a}@media(max-width:420px){.grid{gap:10px}}
 /* DFCraft profile crop editor */
 .profile-crop{display:none;margin-top:12px;padding:14px;border-radius:18px;background:#101721;border:1px solid #344154}
 .profile-crop.show{display:block}
@@ -491,7 +473,7 @@ body.downloads-page #title{margin-top:0}
   .settings-box { max-width: 760px; max-height: 88vh; }
   .settings-box h2 { font-size: 30px; }
   .settings-box .setting-label { font-size: 15px; margin-top: 16px; }
-  .settings-box select, .settings-box input, .setting-color,
+  .settings-box select, .settings-box input,
   .setting-action, .settings-action { font-size: 16px; min-height: 52px; }
   .auth-box { width: min(600px, 92vw); max-height: 88vh; padding: 28px; }
   .auth-title { font-size: 30px; }
@@ -667,12 +649,7 @@ body.downloads-page #title{margin-top:0}
   body.add-page #modal select,
   body.add-page #modal .file-label,
   body.settings-page #settingsModal select,
-  body.settings-page #settingsModal .setting-color {
-    min-height:52px;
-    border-radius:12px;
-    font-size:16px;
-  }
-  body.settings-page #settingsModal .setting-label {
+    body.settings-page #settingsModal .setting-label {
     font-size:15px;
     margin:16px 0 7px;
   }
@@ -1073,10 +1050,6 @@ body.profile-page #authCloseLogged{margin-top:9px!important;background:#17243a!i
 
 <nav class="bottom"><button class="nav active" id="home"><b>⌂</b><span data-i18n="home">Beranda</span></button><button class="nav" id="downloads"><b>↓</b><span data-i18n="downloads">Unduhan</span></button><button class="nav" id="add"><b>＋</b><span data-i18n="add">Tambah</span></button><button class="nav" id="settings"><b></b><span data-i18n="settings">Pengaturan</span></button></nav>
 <div id="settingsModal" class="modal" style="display:none"><div class="box settings-box"><h2 data-i18n="settingsTitle">Pengaturan</h2><label class="setting-label" data-i18n="languageLabel">Bahasa</label><select id="languageSelect"><option value="id">Bahasa Indonesia</option><option value="en">English</option><option value="ms">Bahasa Melayu</option><option value="es">Español</option><option value="pt">🇧🇷 Português</option><option value="ja">日本語</option></select><label class="setting-label" data-i18n="themeLabel">Tampilan</label><select id="themeSelect"><option value="dark" data-i18n="dark">Gelap</option><option value="light" data-i18n="light">Terang</option></select>
-<label class="setting-label" for="backgroundColorSelect" data-i18n="backgroundColorLabel">Warna tampilan</label>
-<input id="backgroundColorSelect" class="setting-color" type="color" value="#10151b" aria-label="Warna tampilan">
-<label class="setting-label" for="textColorSelect" data-i18n="textColorLabel">Warna teks</label>
-<input id="textColorSelect" class="setting-color" type="color" value="#ffffff" aria-label="Warna teks">
 <button class="setting-action" id="clearDownloads" data-i18n="clearDownloads">Hapus semua riwayat Unduhan</button>
 <div class="settings-extra">
   <button class="settings-action" id="aboutDfcraftBtn" type="button" data-i18n="aboutTitle" onclick="window.location.href='tentang.html'">Tentang DFCraft</button>
@@ -1760,7 +1733,7 @@ $("settings").onclick=()=>{
 };
 $("closeSettings").onclick=()=>{closeWorkspacePages();page="home";current="Semua";render()};
 
-const DFCraft_VERSION = "67.9.47"; // Ubah satu nilai ini setiap rilis DFCraft.
+const DFCraft_VERSION = "67.9.51"; // Ubah satu nilai ini setiap rilis DFCraft.
 const translations={
  id:{
   all:"SEMUA",home:"Beranda",downloads:"Unduhan",add:"Tambah",settings:"Pengaturan",settingsTitle:"Pengaturan",
@@ -2012,15 +1985,8 @@ Object.keys(translations).forEach(code => {
 
 let language=localStorage.getItem("dfcraft_language")||"id";
 let theme=localStorage.getItem("dfcraft_theme")||"dark";
-let userBackgroundColor=localStorage.getItem("dfcraft_background_color")||(theme==="light"?"#f2f4f7":"#10151b");
-let userTextColor=localStorage.getItem("dfcraft_text_color")||(theme==="light"?"#18202a":"#ffffff");
-function applyUserColors(){
-  document.body.style.setProperty("--df-user-bg",userBackgroundColor);
-  document.body.style.setProperty("--df-user-text",userTextColor);
-  const bg=$("backgroundColorSelect"), tx=$("textColorSelect");
-  if(bg)bg.value=userBackgroundColor;
-  if(tx)tx.value=userTextColor;
-}
+localStorage.removeItem("dfcraft_background_color");
+localStorage.removeItem("dfcraft_text_color");
 function t(k){return (translations[language]&&translations[language][k])||translations.id[k]||k}
 window.dfTranslate=t;
 function applyLanguage(){
@@ -2033,7 +1999,6 @@ function applyLanguage(){
   $("languageSelect").value=language;
   $("themeSelect").value=theme;
   document.body.classList.toggle("light",theme==="light");
-  applyUserColors();
   render();
   if(window.dfRefreshNotificationText) window.dfRefreshNotificationText();
 }
@@ -2041,19 +2006,7 @@ $("languageSelect").onchange=e=>{language=e.target.value;localStorage.setItem("d
 $("themeSelect").onchange=e=>{
   theme=e.target.value;
   localStorage.setItem("dfcraft_theme",theme);
-  if(!localStorage.getItem("dfcraft_background_color"))userBackgroundColor=theme==="light"?"#f2f4f7":"#10151b";
-  if(!localStorage.getItem("dfcraft_text_color"))userTextColor=theme==="light"?"#18202a":"#ffffff";
   applyLanguage();
-};
-$("backgroundColorSelect").oninput=e=>{
-  userBackgroundColor=e.target.value;
-  localStorage.setItem("dfcraft_background_color",userBackgroundColor);
-  applyUserColors();
-};
-$("textColorSelect").oninput=e=>{
-  userTextColor=e.target.value;
-  localStorage.setItem("dfcraft_text_color",userTextColor);
-  applyUserColors();
 };
 $("clearDownloads").onclick=()=>{if(confirm(t("confirmClear"))){downloads=[];localStorage.setItem("dfcraft_web2_downloads","[]");renderDownloads()}};
 
@@ -3138,13 +3091,13 @@ window.dfInitialDataReady = loadRemoteAddons();
     color:#c5ccd7 !important;
   }
   body .bottom .nav.active {
-    color:var(--df-user-text, #a9caff) !important;
+    color:#a9caff !important;
   }
   body.light .bottom .nav {
     color:#4e5a68 !important;
   }
   body.light .bottom .nav.active {
-    color:var(--df-user-text, #315d9d) !important;
+    color:#315d9d !important;
   }
 </style>
 
