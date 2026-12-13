@@ -1607,7 +1607,32 @@ async function deleteRemoteAddon(item){
     }
   }
 }
-function bindDeleteButtons(){document.querySelectorAll(".delete").forEach(b=>b.onclick=async()=>{const id=b.dataset.id;const item=items.find(x=>x.id===id);if(!item)return;if(confirm(`Hapus Add-On "${item.name}"?`))await deleteRemoteAddon(item);})}
+function showDeleteAddonConfirm(item){
+  return new Promise(resolve=>{
+    const modal=document.getElementById("dfDeleteConfirm");
+    const name=modal.querySelector("[data-delete-name]");
+    name.textContent=item.name||"Add-On ini";
+    modal.style.display="flex";
+    modal.setAttribute("aria-hidden","false");
+    document.body.classList.add("df-delete-modal-open");
+    const finish=value=>{
+      modal.style.display="none";
+      modal.setAttribute("aria-hidden","true");
+      document.body.classList.remove("df-delete-modal-open");
+      yes.onclick=null;no.onclick=null;modal.onclick=null;
+      document.removeEventListener("keydown",onKey);
+      resolve(value);
+    };
+    const yes=modal.querySelector("[data-delete-yes]");
+    const no=modal.querySelector("[data-delete-no]");
+    const onKey=e=>{if(e.key==="Escape")finish(false)};
+    yes.onclick=()=>finish(true);
+    no.onclick=()=>finish(false);
+    modal.onclick=e=>{if(e.target===modal)finish(false)};
+    document.addEventListener("keydown",onKey);
+  });
+}
+function bindDeleteButtons(){document.querySelectorAll(".delete").forEach(b=>b.onclick=async()=>{const id=b.dataset.id;const item=items.find(x=>x.id===id);if(!item)return;if(await showDeleteAddonConfirm(item))await deleteRemoteAddon(item);})}
 function bindDownloadLinks(){
   document.querySelectorAll("[data-download-id]").forEach(a=>a.onclick=()=>{
     const id=a.dataset.downloadId;
@@ -3154,6 +3179,20 @@ window.dfInitialDataReady = loadRemoteAddons();
 })();
 </script>
 
+
+<div id="dfDeleteConfirm" class="df-delete-overlay" style="display:none" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="dfDeleteTitle">
+  <div class="df-delete-dialog">
+    <div class="df-delete-glow"></div>
+    <div class="df-delete-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-9 0 1 14h10l1-14M10 11v6m4-6v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="df-delete-kicker">DFCRAFT • KONFIRMASI</div>
+    <h2 id="dfDeleteTitle">Hapus Add-On?</h2>
+    <p class="df-delete-question">Kamu yakin ingin menghapus Add-On ini?</p>
+    <div class="df-delete-item" data-delete-name>Nama Add-On</div>
+    <p class="df-delete-note">Add-On yang dihapus tidak akan tampil lagi di daftar.</p>
+    <div class="df-delete-actions"><button type="button" data-delete-no>Batalkan</button><button type="button" data-delete-yes><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-9 0 1 14h10l1-14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Hapus</button></div>
+  </div>
+</div>
+
 </body></html>
 <style>
 .password-eye{font-size:0;position:relative}
@@ -3213,4 +3252,19 @@ button.delete{display:flex!important;align-items:center!important;justify-conten
 button.delete::before,button.delete::after{content:none!important;display:none!important}
 button.delete .df-trash-icon{display:block!important;width:22px!important;height:22px!important;flex:0 0 22px!important;color:currentColor!important;overflow:visible}
 button.delete .df-delete-label{display:inline-block!important;line-height:1.2!important}
+</style>
+
+<style>
+/* DFCraft custom confirmation dialog for deleting an Add-On */
+.df-delete-overlay{position:fixed!important;inset:0!important;z-index:99999!important;background:rgba(2,5,12,.78)!important;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);display:flex;align-items:center;justify-content:center;padding:22px;box-sizing:border-box}
+.df-delete-dialog{position:relative;width:min(100%,390px);overflow:hidden;box-sizing:border-box;padding:27px 22px 20px;border:1px solid transparent;border-radius:23px;background:linear-gradient(#0b1424,#0b1424) padding-box,linear-gradient(125deg,#ff174f,#783cff,#16a8ff) border-box;color:#f5f7ff;box-shadow:0 22px 70px #000b;text-align:center;animation:dfDeletePop .2s ease-out}
+.df-delete-glow{position:absolute;inset:-70px auto auto 50%;width:230px;height:150px;transform:translateX(-50%);background:radial-gradient(ellipse,rgba(255,35,83,.2),rgba(37,120,255,.1) 48%,transparent 72%);pointer-events:none}
+.df-delete-symbol{position:relative;width:64px;height:64px;margin:0 auto 13px;border-radius:20px;display:grid;place-items:center;color:#ff526d;background:linear-gradient(145deg,rgba(255,35,83,.19),rgba(30,120,255,.14));border:1px solid rgba(255,75,115,.45);box-shadow:0 0 25px rgba(255,35,83,.12)}
+.df-delete-symbol svg{width:32px;height:32px}.df-delete-kicker{position:relative;font-size:10px;letter-spacing:2.2px;font-weight:800;color:#91b8ff;margin-bottom:7px}
+.df-delete-dialog h2{position:relative;margin:0 0 9px;font-size:23px;line-height:1.2;color:#fff}.df-delete-question{position:relative;margin:0 0 14px;font-size:14px;line-height:1.5;color:#bdc9dc}
+.df-delete-item{position:relative;padding:12px 13px;border-radius:12px;background:#151f31;border:1px solid #34445e;color:#fff;font-size:14px;font-weight:750;overflow-wrap:anywhere}
+.df-delete-note{position:relative;margin:12px 0 18px;font-size:11px;line-height:1.45;color:#8998ae}
+.df-delete-actions{position:relative;display:flex;gap:10px}.df-delete-actions button{min-height:46px;flex:1;border:0;border-radius:12px;font-size:14px;font-weight:800;cursor:pointer}.df-delete-actions [data-delete-no]{background:#263348;color:#dce6f5;border:1px solid #40516b}.df-delete-actions [data-delete-yes]{display:flex;align-items:center;justify-content:center;gap:7px;background:linear-gradient(110deg,#e91e55,#b51f49);color:white;box-shadow:0 6px 18px rgba(220,25,75,.22)}.df-delete-actions svg{width:18px;height:18px}
+body.df-delete-modal-open{overflow:hidden!important}@keyframes dfDeletePop{from{opacity:0;transform:translateY(9px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+body.light .df-delete-dialog{background:linear-gradient(#fff,#f6f8fc) padding-box,linear-gradient(125deg,#ff174f,#783cff,#16a8ff) border-box;color:#172033}body.light .df-delete-dialog h2{color:#172033}body.light .df-delete-question{color:#56657a}body.light .df-delete-item{background:#edf2fa;color:#172033;border-color:#ccd7e7}body.light .df-delete-note{color:#718096}
 </style>
