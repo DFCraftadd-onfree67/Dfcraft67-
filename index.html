@@ -1607,11 +1607,27 @@ async function deleteRemoteAddon(item){
     }
   }
 }
+function getDeleteCategoryLabel(item){
+  const raw=String(item && item.cat || "Add-Ons").trim().toLowerCase();
+  if(raw === "worlds" || raw === "world" || raw === "dunia") return "Dunia";
+  if(raw.includes("texture") || raw.includes("shader") || raw.includes("tekstur")) return "Tekstur Pack/Shader";
+  if(raw.includes("skin")) return "Skin";
+  if(raw.includes("minecraft apk") || raw === "apk" || raw.includes("apk minecraft")) return "APK Minecraft";
+  if(raw.includes("add-on") || raw.includes("addon")) return "Add-On";
+  return item && item.cat ? String(item.cat) : "Add-On";
+}
 function showDeleteAddonConfirm(item){
   return new Promise(resolve=>{
     const modal=document.getElementById("dfDeleteConfirm");
+    const category=getDeleteCategoryLabel(item);
     const name=modal.querySelector("[data-delete-name]");
-    name.textContent=item.name||"Add-On ini";
+    const title=modal.querySelector("#dfDeleteTitle");
+    const question=modal.querySelector(".df-delete-question");
+    const note=modal.querySelector(".df-delete-note");
+    title.textContent=`Hapus ${category}?`;
+    question.textContent=`Kamu yakin ingin menghapus ${category} ini?`;
+    note.textContent=`${category} yang dihapus tidak akan tampil lagi di daftar.`;
+    name.textContent=item.name||`${category} ini`;
     modal.style.display="flex";
     modal.setAttribute("aria-hidden","false");
     document.body.classList.add("df-delete-modal-open");
