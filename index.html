@@ -1064,6 +1064,22 @@ document.addEventListener('click',function(e){
 });
 </script>
 
+
+<style id="dfcraft-edit-profile-hide-dashboard">
+/* Saat Edit Profil dibuka, sembunyikan seluruh header dan statistik profil utama. */
+body.profile-page.df-profile-edit-mode .df-profile-banner,
+body.profile-page.df-profile-edit-mode .df-profile-stats,
+body.profile-page.df-profile-edit-mode .df-profile-heading,
+body.profile-page.df-profile-edit-mode .df-profile-section-title,
+body.profile-page.df-profile-edit-mode .df-profile-details {
+  display: none !important;
+}
+/* Pastikan halaman edit dimulai dari tombol kembali di bagian paling atas. */
+body.profile-page.df-profile-edit-mode #profileEditScreen {
+  display: block !important;
+  margin-top: 0 !important;
+}
+</style>
 </head><body>
 
 <div id="dfcraftIntro" role="status" aria-live="polite" aria-label="Memuat DFCraft">
