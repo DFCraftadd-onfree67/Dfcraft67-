@@ -1091,7 +1091,6 @@ body.profile-page.df-profile-edit-mode .df-edit-cover:after{z-index:0;pointer-ev
 .df-edit-cover-controls{position:absolute;inset:0;z-index:2;display:block;pointer-events:none}
 .df-edit-cover-controls #dfChooseProfileCoverBtn{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 18px 42px;border:0;border-radius:0;background:transparent;color:#fff;font-size:13px;font-weight:800;text-align:center;text-shadow:0 2px 8px #000;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;pointer-events:auto}
 .df-edit-cover-controls #dfChooseProfileCoverBtn:active{background:rgba(0,207,255,.10)}
-.df-edit-cover-controls #dfResetProfileCoverBtn{position:absolute;z-index:3;right:12px;bottom:10px;border:1px solid #ff4268;border-radius:9px;padding:7px 10px;color:#fff;background:rgba(70,12,34,.92);font-size:11px;font-weight:800;cursor:pointer;pointer-events:auto}
 .df-edit-cover-controls #dfProfileCoverHint{display:block;max-width:260px;line-height:1.45}
 @media(max-width:480px){.df-edit-cover-controls #dfChooseProfileCoverBtn{font-size:12px;padding-bottom:42px}.df-edit-cover-controls #dfProfileCoverHint{max-width:230px}}
 
@@ -1099,6 +1098,8 @@ body.profile-page.df-profile-edit-mode .df-edit-cover:after{z-index:0;pointer-ev
 #dfProfilePageCoverImage[hidden],#dfProfilePageCoverVideo[hidden]{display:none!important}
 .df-profile-banner:after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(90deg,rgba(3,8,20,.72),rgba(4,10,28,.38) 62%,rgba(3,8,20,.52))}
 .df-profile-banner-copy,.df-profile-banner-art{z-index:1}
+.df-edit-avatar{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:rgba(0,207,255,.18)}
+.df-edit-avatar:active{filter:brightness(1.12)}
 </style>
 <script id="dfcraft-profile-video-cover-script">
 function initDfProfileCover(){
@@ -1107,11 +1108,10 @@ function initDfProfileCover(){
   const video=document.getElementById('dfEditProfileCoverVideo');
   const input=document.getElementById('dfProfileCoverInput');
   const choose=document.getElementById('dfChooseProfileCoverBtn');
-  const reset=document.getElementById('dfResetProfileCoverBtn');
   const hint=document.getElementById('dfProfileCoverHint');
   const pageImage=document.getElementById('dfProfilePageCoverImage');
   const pageVideo=document.getElementById('dfProfilePageCoverVideo');
-  if(!cover||!image||!video||!input||!choose||!reset)return;
+  if(!cover||!image||!video||!input||!choose)return;
   const DB_NAME='dfcraft-profile-cover-db', STORE='covers', KEY='profile-cover-media';
   let currentUrl=null;
   function openDB(){return new Promise((resolve,reject)=>{
@@ -1129,10 +1129,6 @@ function initDfProfileCover(){
     req.onsuccess=()=>{const result=req.result||null;db.close();resolve(result);};
     req.onerror=()=>{db.close();reject(req.error||new Error('Gagal memuat media'));};
   });}
-  async function deleteBlob(){const db=await openDB();return new Promise((resolve,reject)=>{
-    const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).delete(KEY);
-    tx.oncomplete=()=>{db.close();resolve();};tx.onerror=()=>{db.close();reject(tx.error||new Error('Gagal menghapus media'));};
-  });}
   function showBlob(blob){
     if(currentUrl)URL.revokeObjectURL(currentUrl);currentUrl=URL.createObjectURL(blob);
     image.hidden=true;video.hidden=true;video.pause();video.removeAttribute('src');image.removeAttribute('src');
@@ -1145,7 +1141,7 @@ function initDfProfileCover(){
       if(pageVideo){pageVideo.pause();pageVideo.removeAttribute('src');pageVideo.load();pageVideo.hidden=true;}
       if(pageImage){pageImage.src=currentUrl;pageImage.hidden=false;}
     }
-    reset.hidden=false;if(hint)hint.textContent=blob.type&&blob.type.startsWith('video/')?'Video latar profil aktif':'Foto latar profil aktif';
+    if(hint)hint.textContent=blob.type&&blob.type.startsWith('video/')?'Video latar profil aktif':'Foto latar profil aktif';
   }
   async function restore(){try{const blob=await loadBlob();if(blob)showBlob(blob);}catch(err){if(hint)hint.textContent='Penyimpanan media tidak tersedia di perangkat ini';}}
   // The label's for= attribute opens the native picker; no scripted input.click() needed.\n  choose.setAttribute('aria-controls','dfProfileCoverInput');
@@ -1167,14 +1163,6 @@ function initDfProfileCover(){
       try{await saveBlob(file);showBlob(file);}catch(err){alert('Foto belum bisa disimpan. Coba gunakan file yang lebih kecil.');}
       input.value='';
     }
-  });
-  reset.addEventListener('click',async()=>{
-    try{await deleteBlob();if(currentUrl)URL.revokeObjectURL(currentUrl);currentUrl=null;
-      video.pause();video.removeAttribute('src');video.load();image.removeAttribute('src');image.hidden=true;video.hidden=true;reset.hidden=true;
-      if(pageVideo){pageVideo.pause();pageVideo.removeAttribute('src');pageVideo.load();pageVideo.hidden=true;}
-      if(pageImage){pageImage.removeAttribute('src');pageImage.hidden=true;}
-      if(hint)hint.textContent='Pilih foto atau video dari galeri (video maks. 10 detik)';
-    }catch(err){alert('Latar profil belum bisa dihapus.');}
   });
   restore();
 }
@@ -2762,13 +2750,11 @@ window.dfInitialDataReady = loadRemoteAddons();
             <label id="dfChooseProfileCoverBtn" for="dfProfileCoverInput" role="button" tabindex="0">
               <span id="dfProfileCoverHint">Ketuk area ini untuk memilih foto atau video dari galeri (maks. 10 detik)</span>
             </label>
-            <button type="button" id="dfResetProfileCoverBtn" hidden>Hapus latar</button>
           </div>
           <input type="file" id="dfProfileCoverInput" accept="image/*,video/*" aria-label="Pilih foto atau video latar profil" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip-path:inset(50%);">
         </div>
         <div class="df-edit-photo-area">
-          <div class="auth-avatar df-edit-avatar" id="profileEditAvatar">DF</div>
-          <button type="button" class="df-edit-photo-btn" id="editScreenChangePhotoBtn">📷 Ubah foto</button>
+          <div class="auth-avatar df-edit-avatar" id="profileEditAvatar" role="button" tabindex="0" aria-label="Ganti foto profil" title="Ketuk untuk mengganti foto profil">DF</div>
         </div>
         <div class="profile-crop" id="profileCropEditor">
           <div class="crop-title" data-i18n="cropTitle">Atur Foto Profil</div>
@@ -3036,7 +3022,7 @@ window.dfInitialDataReady = loadRemoteAddons();
       document.body.classList.add('df-profile-edit-collapsed');
       window.scrollTo({top:0,behavior:'smooth'});
     }
-    if(e.target.closest('#editScreenChangePhotoBtn')){
+    if(e.target.closest('#profileEditAvatar')){
       openProfileGallery();
     }
     if(e.target.closest('#tabLogin'))switchTab('login');
@@ -3145,6 +3131,13 @@ window.dfInitialDataReady = loadRemoteAddons();
     const input=$('profileImageInput');
     if(input) input.click();
   }
+
+  $('profileEditAvatar').addEventListener('keydown',function(e){
+    if(e.key==='Enter'||e.key===' '){
+      e.preventDefault();
+      openProfileGallery();
+    }
+  });
 
   $('profileImageInput').addEventListener('change',function(){
     const file=this.files&&this.files[0];
