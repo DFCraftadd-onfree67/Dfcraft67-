@@ -1093,9 +1093,14 @@ body.profile-page.df-profile-edit-mode .df-edit-cover:after{z-index:0;pointer-ev
 .df-edit-cover-controls #dfResetProfileCoverBtn{border-color:#ff4268;background:rgba(70,12,34,.9)}
 .df-edit-cover-controls span{font-size:11px;color:#e5efff;text-shadow:0 1px 4px #000}
 @media(max-width:480px){.df-edit-cover-controls{left:12px;right:12px;bottom:10px}.df-edit-cover-controls span{max-width:100%}}
+
+#dfProfilePageCoverImage,#dfProfilePageCoverVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;pointer-events:none}
+#dfProfilePageCoverImage[hidden],#dfProfilePageCoverVideo[hidden]{display:none!important}
+.df-profile-banner:after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(90deg,rgba(3,8,20,.72),rgba(4,10,28,.38) 62%,rgba(3,8,20,.52))}
+.df-profile-banner-copy,.df-profile-banner-art{z-index:1}
 </style>
 <script id="dfcraft-profile-video-cover-script">
-(function(){
+function initDfProfileCover(){
   const cover=document.getElementById('dfEditProfileCover');
   const image=document.getElementById('dfEditProfileCoverImage');
   const video=document.getElementById('dfEditProfileCoverVideo');
@@ -1103,6 +1108,8 @@ body.profile-page.df-profile-edit-mode .df-edit-cover:after{z-index:0;pointer-ev
   const choose=document.getElementById('dfChooseProfileCoverBtn');
   const reset=document.getElementById('dfResetProfileCoverBtn');
   const hint=document.getElementById('dfProfileCoverHint');
+  const pageImage=document.getElementById('dfProfilePageCoverImage');
+  const pageVideo=document.getElementById('dfProfilePageCoverVideo');
   if(!cover||!image||!video||!input||!choose||!reset)return;
   const DB_NAME='dfcraft-profile-cover-db', STORE='covers', KEY='profile-cover-media';
   let currentUrl=null;
@@ -1128,8 +1135,15 @@ body.profile-page.df-profile-edit-mode .df-edit-cover:after{z-index:0;pointer-ev
   function showBlob(blob){
     if(currentUrl)URL.revokeObjectURL(currentUrl);currentUrl=URL.createObjectURL(blob);
     image.hidden=true;video.hidden=true;video.pause();video.removeAttribute('src');image.removeAttribute('src');
-    if(blob.type&&blob.type.startsWith('video/')){video.src=currentUrl;video.hidden=false;video.load();const play=video.play();if(play&&play.catch)play.catch(()=>{});}
-    else{image.src=currentUrl;image.hidden=false;}
+    if(blob.type&&blob.type.startsWith('video/')){
+      video.src=currentUrl;video.hidden=false;video.load();const play=video.play();if(play&&play.catch)play.catch(()=>{});
+      if(pageImage){pageImage.removeAttribute('src');pageImage.hidden=true;}
+      if(pageVideo){pageVideo.src=currentUrl;pageVideo.hidden=false;pageVideo.load();const pagePlay=pageVideo.play();if(pagePlay&&pagePlay.catch)pagePlay.catch(()=>{});}
+    } else {
+      image.src=currentUrl;image.hidden=false;
+      if(pageVideo){pageVideo.pause();pageVideo.removeAttribute('src');pageVideo.load();pageVideo.hidden=true;}
+      if(pageImage){pageImage.src=currentUrl;pageImage.hidden=false;}
+    }
     reset.hidden=false;if(hint)hint.textContent=blob.type&&blob.type.startsWith('video/')?'Video latar profil aktif':'Foto latar profil aktif';
   }
   async function restore(){try{const blob=await loadBlob();if(blob)showBlob(blob);}catch(err){if(hint)hint.textContent='Penyimpanan media tidak tersedia di perangkat ini';}}
@@ -1156,11 +1170,14 @@ body.profile-page.df-profile-edit-mode .df-edit-cover:after{z-index:0;pointer-ev
   reset.addEventListener('click',async()=>{
     try{await deleteBlob();if(currentUrl)URL.revokeObjectURL(currentUrl);currentUrl=null;
       video.pause();video.removeAttribute('src');video.load();image.removeAttribute('src');image.hidden=true;video.hidden=true;reset.hidden=true;
+      if(pageVideo){pageVideo.pause();pageVideo.removeAttribute('src');pageVideo.load();pageVideo.hidden=true;}
+      if(pageImage){pageImage.removeAttribute('src');pageImage.hidden=true;}
       if(hint)hint.textContent='Pilih foto atau video dari galeri (video maks. 10 detik)';
     }catch(err){alert('Latar profil belum bisa dihapus.');}
   });
   restore();
-})();
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initDfProfileCover);else initDfProfileCover();
 </script>
 
 </head><body>
@@ -2665,6 +2682,8 @@ window.dfInitialDataReady = loadRemoteAddons();
 
     <div id="authLoggedIn" class="auth-profile df-profile-page">
       <div class="df-profile-banner df-profile-cover">
+        <img id="dfProfilePageCoverImage" alt="Latar profil" hidden aria-hidden="true">
+        <video id="dfProfilePageCoverVideo" muted playsinline loop hidden aria-hidden="true"></video>
         <div class="df-profile-banner-copy">
           <div class="df-profile-banner-kicker">DFCRAFT • MEMBER AREA</div>
           <h2>Profil <span>Pengguna</span></h2>
