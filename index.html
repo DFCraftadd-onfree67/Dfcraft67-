@@ -1089,7 +1089,7 @@ body.profile-page.df-profile-edit-mode .df-edit-cover:after{z-index:0;pointer-ev
 #dfEditProfileCoverImage[hidden],#dfEditProfileCoverVideo[hidden]{display:none!important}
 .df-edit-cover-shade{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(3,8,20,.45),rgba(4,10,28,.12) 60%,rgba(3,8,20,.3))}
 .df-edit-cover-controls{position:absolute;z-index:2;left:16px;right:16px;bottom:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.df-edit-cover-controls button{border:1px solid #00cfff;border-radius:10px;padding:9px 12px;color:#fff;background:rgba(7,20,42,.9);font-size:12px;font-weight:800;cursor:pointer}
+.df-edit-cover-controls button,.df-edit-cover-controls label{display:inline-flex;align-items:center;justify-content:center;border:1px solid #00cfff;border-radius:10px;padding:9px 12px;color:#fff;background:rgba(7,20,42,.9);font-size:12px;font-weight:800;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
 .df-edit-cover-controls #dfResetProfileCoverBtn{border-color:#ff4268;background:rgba(70,12,34,.9)}
 .df-edit-cover-controls span{font-size:11px;color:#e5efff;text-shadow:0 1px 4px #000}
 @media(max-width:480px){.df-edit-cover-controls{left:12px;right:12px;bottom:10px}.df-edit-cover-controls span{max-width:100%}}
@@ -1147,7 +1147,7 @@ function initDfProfileCover(){
     reset.hidden=false;if(hint)hint.textContent=blob.type&&blob.type.startsWith('video/')?'Video latar profil aktif':'Foto latar profil aktif';
   }
   async function restore(){try{const blob=await loadBlob();if(blob)showBlob(blob);}catch(err){if(hint)hint.textContent='Penyimpanan media tidak tersedia di perangkat ini';}}
-  choose.addEventListener('click',()=>input.click());
+  // The label's for= attribute opens the native picker; no scripted input.click() needed.\n  choose.setAttribute('aria-controls','dfProfileCoverInput');
   input.addEventListener('change',async()=>{
     const file=input.files&&input.files[0];if(!file)return;
     const isVideo=file.type.startsWith('video/'),isImage=file.type.startsWith('image/');
@@ -1177,7 +1177,25 @@ function initDfProfileCover(){
   });
   restore();
 }
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initDfProfileCover);else initDfProfileCover();
+// Re-initialize when the app inserts the Edit Profil screen dynamically.
+(function(){
+  let initialized = false;
+  function boot(){
+    const input = document.getElementById('dfProfileCoverInput');
+    const choose = document.getElementById('dfChooseProfileCoverBtn');
+    if (!input || !choose || choose.dataset.dfCoverReady === '1') return;
+    choose.dataset.dfCoverReady = '1';
+    initDfProfileCover();
+    initialized = true;
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot, {once:true});
+  } else {
+    boot();
+  }
+  const observer = new MutationObserver(boot);
+  observer.observe(document.documentElement, {childList:true,subtree:true});
+})();
 </script>
 
 </head><body>
@@ -2740,11 +2758,11 @@ window.dfInitialDataReady = loadRemoteAddons();
           <video id="dfEditProfileCoverVideo" muted playsinline loop hidden aria-label="Video latar profil"></video>
           <div class="df-edit-cover-shade" aria-hidden="true"></div>
           <div class="df-edit-cover-controls">
-            <button type="button" id="dfChooseProfileCoverBtn">Ubah latar profil</button>
+            <label id="dfChooseProfileCoverBtn" for="dfProfileCoverInput" role="button" tabindex="0">Ubah latar profil</label>
             <button type="button" id="dfResetProfileCoverBtn" hidden>Hapus latar</button>
             <span id="dfProfileCoverHint">Pilih foto atau video dari galeri (video maks. 10 detik)</span>
           </div>
-          <input type="file" id="dfProfileCoverInput" accept="image/*,video/*" hidden>
+          <input type="file" id="dfProfileCoverInput" accept="image/*,video/*" aria-label="Pilih foto atau video latar profil" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip-path:inset(50%);">
         </div>
         <div class="df-edit-photo-area">
           <div class="auth-avatar df-edit-avatar" id="profileEditAvatar">DF</div>
