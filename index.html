@@ -83,6 +83,65 @@
 .addon-detail-image{width:100%;max-height:58vh;object-fit:contain;display:block;background:#0b0f14}
 .image-preview video{display:block;margin:0 auto}
 @media(max-width:420px){.search-result-media{width:47%;min-height:102px}}
+
+/* DFCraft neon add-on cards inspired by the supplied reference */
+.grid .df-neon-card{
+  position:relative;
+  padding:5px;
+  border-radius:24px;
+  overflow:hidden;
+  background:linear-gradient(135deg,#8b19ff 0%,#4b1bd8 42%,#142c78 72%,#8b19ff 100%);
+  box-shadow:0 0 12px rgba(139,25,255,.24),inset 0 0 0 1px rgba(221,177,255,.38);
+}
+.grid .df-neon-card::before{
+  content:"";position:absolute;inset:1px;border-radius:20px;
+  background:linear-gradient(145deg,#17102b,#090d1b 58%,#130d2b);
+  pointer-events:none;
+}
+.grid .df-neon-card .card-visual{
+  position:relative;z-index:1;overflow:hidden;border-radius:19px 19px 8px 8px;
+  background:#080b18;
+}
+.grid .df-neon-card .card-media{
+  display:block;width:100%;aspect-ratio:1.35;object-fit:cover;
+  border-radius:0;background:#17142b;
+}
+.grid .df-neon-card .card-badge{
+  position:absolute;top:10px;left:10px;z-index:2;
+  display:inline-flex;align-items:center;gap:6px;
+  padding:7px 12px;border-radius:999px;
+  color:#fff;font-size:12px;font-weight:900;letter-spacing:.2px;
+  background:linear-gradient(100deg,#6500db,#a000ff);
+  border:1px solid rgba(255,255,255,.24);
+  box-shadow:0 3px 14px rgba(102,0,255,.55);
+}
+.grid .df-neon-card .body{
+  position:relative;z-index:1;padding:12px 11px 13px;
+  background:linear-gradient(145deg,#100d25,#090d1b 70%,#120c2a);
+}
+.grid .df-neon-card .name{font-size:15px;line-height:1.25;color:#fff}
+.grid .df-neon-card .meta{font-size:12px;color:#b8b2d1}
+.grid .df-neon-card .download{
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  min-height:45px;margin-top:12px;padding:10px 8px;
+  border-radius:999px;color:#fff;font-size:14px;font-weight:900;
+  background:linear-gradient(100deg,#4d00d7,#a000ff 55%,#5a16d8);
+  border:1px solid rgba(220,170,255,.55);
+  box-shadow:0 0 12px rgba(135,20,255,.38),inset 0 1px 0 rgba(255,255,255,.25);
+}
+.grid .df-neon-card .df-card-download-icon{font-size:22px;line-height:1}
+.grid .df-neon-card .delete{position:relative;z-index:1;border-radius:13px}
+body.light .grid .df-neon-card{background:linear-gradient(135deg,#8b19ff,#2868ff)}
+body.light .grid .df-neon-card .body{background:linear-gradient(145deg,#17102b,#10172b)}
+@media(max-width:420px){
+  .grid .df-neon-card{padding:4px;border-radius:21px}
+  .grid .df-neon-card .card-visual{border-radius:17px 17px 7px 7px}
+  .grid .df-neon-card .card-badge{top:8px;left:8px;padding:6px 9px;font-size:11px}
+  .grid .df-neon-card .body{padding:10px 9px 11px}
+  .grid .df-neon-card .name{font-size:14px}
+  .grid .df-neon-card .download{min-height:42px;font-size:13px}
+}
+
 </style>
 <style>
 .settings-extra{display:grid;gap:12px;margin-top:14px}
@@ -1401,7 +1460,7 @@ function isAddonOwner(x){
 function cardHTML(x){
   const canDelete=isAddonOwner(x);
   const creator=x.ownerName||"DFCraft";
-  return `<article class="card" data-addon-id="${esc(x.id)}">${mediaHTML(x,"card-media","loading=\"lazy\"")}<div class="body"><div class="name">${esc(x.name)}</div><div class="meta">${esc(creator)}</div><a class="download" href="${esc(x.link)}" target="_blank" rel="noopener" data-download-id="${esc(x.id)}">${t("download")}</a>${canDelete?`<button class="delete" data-id="${esc(x.id)}" title="Hanya pemilik Add-On yang dapat menghapus"><svg class="df-trash-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-9 0 1 14h10l1-14M10 11v6m4-6v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="df-delete-label">${t("delete")}</span></button>`:""}</div></article>`;
+  return `<article class="card df-neon-card" data-addon-id="${esc(x.id)}"><div class="card-visual">${mediaHTML(x,"card-media","loading=\"lazy\"")}<span class="card-badge">★ Add-On</span></div><div class="body"><div class="name">${esc(x.name)}</div><div class="meta">${esc(creator)}</div><a class="download" href="${esc(x.link)}" target="_blank" rel="noopener" data-download-id="${esc(x.id)}"><span class="df-card-download-icon">⇩</span>${t("download")}</a>${canDelete?`<button class="delete" data-id="${esc(x.id)}" title="Hanya pemilik Add-On yang dapat menghapus"><svg class="df-trash-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-9 0 1 14h10l1-14M10 11v6m4-6v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="df-delete-label">${t("delete")}</span></button>`:""}</div></article>`;
 }
 function searchResultHTML(x){
   const creator=x.ownerName||"DFCraft";
