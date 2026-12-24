@@ -1457,10 +1457,19 @@ function isAddonOwner(x){
   if(String(x.id).startsWith("starter-")) return false;
   return String(x.owner) === String(currentAppwriteUser.$id);
 }
+function dfCategoryBadge(category){
+  const c=String(category||"Add-Ons").trim().toLowerCase().replace(/[_-]+/g," ").replace(/\s+/g," ");
+  if(c.includes("texture") || c.includes("tekstur") || c.includes("shader")) return "🎨 Tekstur Pack/Shader";
+  if(c.includes("world") || c.includes("dunia")) return "🌍 Dunia";
+  if(c.includes("minecraft apk") || c === "apk" || c.includes("apk minecraft")) return "📱 APK Minecraft";
+  if(c.includes("skin")) return "👤 Skin";
+  return "★ Add-On";
+}
 function cardHTML(x){
   const canDelete=isAddonOwner(x);
   const creator=x.ownerName||"DFCraft";
-  return `<article class="card df-neon-card" data-addon-id="${esc(x.id)}"><div class="card-visual">${mediaHTML(x,"card-media","loading=\"lazy\"")}<span class="card-badge">★ Add-On</span></div><div class="body"><div class="name">${esc(x.name)}</div><div class="meta">${esc(creator)}</div><a class="download" href="${esc(x.link)}" target="_blank" rel="noopener" data-download-id="${esc(x.id)}"><span class="df-card-download-icon">⇩</span>${t("download")}</a>${canDelete?`<button class="delete" data-id="${esc(x.id)}" title="Hanya pemilik Add-On yang dapat menghapus"><svg class="df-trash-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-9 0 1 14h10l1-14M10 11v6m4-6v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="df-delete-label">${t("delete")}</span></button>`:""}</div></article>`;
+  const categoryBadge=dfCategoryBadge(x.cat);
+  return `<article class="card df-neon-card" data-addon-id="${esc(x.id)}"><div class="card-visual">${mediaHTML(x,"card-media","loading=\"lazy\"")}<span class="card-badge">${categoryBadge}</span></div><div class="body"><div class="name">${esc(x.name)}</div><div class="meta">${esc(creator)}</div><a class="download" href="${esc(x.link)}" target="_blank" rel="noopener" data-download-id="${esc(x.id)}"><span class="df-card-download-icon">⇩</span>${t("download")}</a>${canDelete?`<button class="delete" data-id="${esc(x.id)}" title="Hanya pemilik Add-On yang dapat menghapus"><svg class="df-trash-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-9 0 1 14h10l1-14M10 11v6m4-6v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="df-delete-label">${t("delete")}</span></button>`:""}</div></article>`;
 }
 function searchResultHTML(x){
   const creator=x.ownerName||"DFCraft";
