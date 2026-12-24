@@ -1077,6 +1077,10 @@ body.profile-page.df-profile-edit-mode .df-edit-cover:after{z-index:0;pointer-ev
 @media(max-width:480px){.df-edit-cover-controls #dfChooseProfileCoverBtn{font-size:12px;padding-bottom:42px}.df-edit-cover-controls #dfProfileCoverHint{max-width:230px}}
 
 #dfProfilePageCoverImage,#dfProfilePageCoverVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;pointer-events:none}
+/* Banner profil hanya menampilkan media galeri; teks dan ilustrasi bawaan dihilangkan. */
+.df-profile-banner{display:block!important;min-height:clamp(125px,19vw,205px);padding:0!important}
+.df-profile-banner-copy,.df-profile-banner-art{display:none!important}
+#dfProfilePageCoverImage,#dfProfilePageCoverVideo{object-fit:cover}
 #dfProfilePageCoverImage[hidden],#dfProfilePageCoverVideo[hidden]{display:none!important}
 .df-profile-banner:after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(90deg,rgba(3,8,20,.72),rgba(4,10,28,.38) 62%,rgba(3,8,20,.52))}
 .df-profile-banner-copy,.df-profile-banner-art{z-index:1}
@@ -2680,25 +2684,6 @@ window.dfInitialDataReady = loadRemoteAddons();
       <div class="df-profile-banner df-profile-cover">
         <img id="dfProfilePageCoverImage" alt="Latar profil" hidden aria-hidden="true">
         <video id="dfProfilePageCoverVideo" muted playsinline loop hidden aria-hidden="true"></video>
-        <div class="df-profile-banner-copy">
-          <div class="df-profile-banner-kicker">DFCRAFT • MEMBER AREA</div>
-          <h2>Profil <span>Pengguna</span></h2>
-          <p>Kelola akun dan lihat aktivitasmu di sini!</p>
-        </div>
-        <div class="df-profile-banner-art" aria-hidden="true">
-          <svg viewBox="0 0 128 128" role="presentation">
-            <path fill="#6b3827" d="M18 12h92v18H18zM10 25h108v14H10z"/>
-            <path fill="#b8794e" d="M25 37h78v58H25z"/>
-            <path fill="#8c5238" d="M25 37h78v9H25z"/>
-            <path fill="#fff" d="M37 55h20v13H37zM71 55h20v13H71z"/>
-            <path fill="#39d36d" d="M43 58h8v8h-8zM77 58h8v8h-8z"/>
-            <path fill="#222" d="M46 59h4v6h-4zM80 59h4v6h-4z"/>
-            <path fill="#d69a6c" d="M56 65h17v28H56z"/>
-            <path fill="#8b523b" d="M50 91h29v8H50z"/>
-            <path fill="#315d91" d="M17 100h94v24H17z"/>
-            <path fill="#4a79ae" d="M8 110h112v18H8z"/>
-          </svg>
-        </div>
       </div>
       <div class="df-profile-heading">
         <div class="df-profile-photo-wrap">
