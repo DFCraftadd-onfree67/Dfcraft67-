@@ -3477,6 +3477,28 @@ window.dfInitialDataReady = loadRemoteAddons();
   </div>
 </div>
 
+
+<style id="dfcraft-bottom-nav-clearance-fix">
+/* Pastikan kartu terakhir tidak tertutup navigasi bawah pada layar HP. */
+@media (max-width: 768px) {
+  body:not(.profile-page) {
+    padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  body:not(.profile-page) main.section,
+  body:not(.profile-page) #grid {
+    padding-bottom: 24px !important;
+    scroll-padding-bottom: 120px !important;
+  }
+  body:not(.profile-page) .bottom {
+    z-index: 9000 !important;
+    bottom: 0 !important;
+    min-height: 78px !important;
+    padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+    box-sizing: content-box !important;
+  }
+}
+</style>
+
 </body></html>
 <style>
 .password-eye{font-size:0;position:relative}
