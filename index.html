@@ -3602,3 +3602,29 @@ button.delete .df-delete-label{display:inline-block!important;line-height:1.2!im
 body.df-delete-modal-open{overflow:hidden!important}@keyframes dfDeletePop{from{opacity:0;transform:translateY(9px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
 body.light .df-delete-dialog{background:linear-gradient(#fff,#f6f8fc) padding-box,linear-gradient(125deg,#ff174f,#783cff,#16a8ff) border-box;color:#172033}body.light .df-delete-dialog h2{color:#172033}body.light .df-delete-question{color:#56657a}body.light .df-delete-item{background:#edf2fa;color:#172033;border-color:#ccd7e7}body.light .df-delete-note{color:#718096}
 </style>
+
+
+<!-- DFCraft: cegah menu browser saat tombol Download ditekan lama; klik biasa tetap aktif. -->
+<style>
+.download, .redownload, #detailDownloadBtn, [data-download-id] {
+  -webkit-touch-callout: none !important;
+  -webkit-user-select: none !important;
+  user-select: none !important;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+</style>
+<script>
+(function(){
+  // Hanya menonaktifkan menu konteks pada tautan Download, bukan seluruh halaman.
+  document.addEventListener('contextmenu', function(event){
+    const downloadLink = event.target && event.target.closest
+      ? event.target.closest('.download, .redownload, #detailDownloadBtn, [data-download-id]')
+      : null;
+    if (downloadLink) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  }, true);
+})();
+</script>
