@@ -3499,6 +3499,30 @@ window.dfInitialDataReady = loadRemoteAddons();
 }
 </style>
 
+
+<style id="dfcraft-desktop-nav-layout-fix">
+/* Desktop: place the navigation after page content instead of floating over cards. */
+@media (min-width: 900px) {
+  body:not(.profile-page) {
+    padding-bottom: 0 !important;
+  }
+  body:not(.profile-page) .bottom {
+    position: relative !important;
+    inset: auto !important;
+    width: 100% !important;
+    height: 88px !important;
+    min-height: 88px !important;
+    margin-top: 28px !important;
+    z-index: 20 !important;
+    box-sizing: border-box !important;
+  }
+  body:not(.profile-page) main.section:last-of-type {
+    margin-bottom: 0 !important;
+    padding-bottom: 0 !important;
+  }
+}
+</style>
+
 </body></html>
 <style>
 .password-eye{font-size:0;position:relative}
