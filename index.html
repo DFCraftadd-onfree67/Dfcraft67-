@@ -3501,24 +3501,28 @@ window.dfInitialDataReady = loadRemoteAddons();
 
 
 <style id="dfcraft-desktop-nav-layout-fix">
-/* Desktop: place the navigation after page content instead of floating over cards. */
+/* Desktop: keep the four navigation actions fixed and always reachable,
+   while reserving space so the bar never covers the add-on cards. */
 @media (min-width: 900px) {
   body:not(.profile-page) {
-    padding-bottom: 0 !important;
+    padding-bottom: 120px !important;
   }
   body:not(.profile-page) .bottom {
-    position: relative !important;
-    inset: auto !important;
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    top: auto !important;
     width: 100% !important;
     height: 88px !important;
     min-height: 88px !important;
-    margin-top: 28px !important;
-    z-index: 20 !important;
+    margin: 0 !important;
+    z-index: 9000 !important;
     box-sizing: border-box !important;
   }
   body:not(.profile-page) main.section:last-of-type {
     margin-bottom: 0 !important;
-    padding-bottom: 0 !important;
+    padding-bottom: 24px !important;
   }
 }
 </style>
