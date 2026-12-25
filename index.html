@@ -1019,6 +1019,67 @@ body.profile-page .df-profile-tag:before{content:"✎ ";color:#ff3154}
 @keyframes dfStreakBoxPulse{0%,100%{box-shadow:0 0 0 0 #ff792000,0 0 10px #ff792010}50%{box-shadow:0 0 0 3px #ff79200b,0 0 17px #ff79202b}}
 @keyframes dfStreakSpark{0%{transform:translate(-1px,3px) scale(.35);opacity:0}18%{opacity:.65}70%{opacity:.4}100%{transform:translate(-5px,-19px) scale(.1);opacity:0}}
 @media(prefers-reduced-motion:reduce){.df-streak-flame,.df-streak-fire,.df-streak-flame:before,.df-streak-flame:after{animation:none!important}}
+/* Warna api berubah mengikuti jumlah hari streak */
+.df-streak-card.df-streak-tier-zero{
+  background:linear-gradient(110deg,#20242b,#343a43 55%,#1d2229);
+  border-color:#737b86;
+}
+.df-streak-tier-zero .df-streak-flame{
+  background:linear-gradient(145deg,#aeb5bf30,#747d8b20);
+  border-color:#929ba866;
+  box-shadow:0 0 12px #aeb5bf20;
+}
+.df-streak-tier-zero .df-streak-fire{
+  filter:grayscale(1) brightness(1.15) drop-shadow(0 0 5px #aeb5bf88);
+}
+.df-streak-card.df-streak-tier-orange{
+  background:linear-gradient(110deg,#28170f,#402014 55%,#21130f);
+  border-color:#7a3d20;
+}
+.df-streak-card.df-streak-tier-purple{
+  background:linear-gradient(110deg,#21102f,#351451 55%,#1a1029);
+  border-color:#a34be0;
+  box-shadow:0 8px 25px #8d36d533;
+}
+.df-streak-tier-purple .df-streak-flame{
+  background:linear-gradient(145deg,#d477ff35,#8529df25);
+  border-color:#c36bff88;
+  box-shadow:0 0 16px #a342e955;
+}
+.df-streak-tier-purple .df-streak-fire{
+  filter:hue-rotate(245deg) saturate(1.55) drop-shadow(0 0 7px #c05bffcc);
+}
+.df-streak-card.df-streak-tier-blue{
+  background:linear-gradient(110deg,#0d1d38,#123b67 55%,#0a1b34);
+  border-color:#328ce8;
+  box-shadow:0 8px 25px #187de033;
+}
+.df-streak-tier-blue .df-streak-flame{
+  background:linear-gradient(145deg,#48baff35,#176fe925);
+  border-color:#53b4ff88;
+  box-shadow:0 0 16px #258cf055;
+}
+.df-streak-tier-blue .df-streak-fire{
+  filter:hue-rotate(175deg) saturate(1.65) drop-shadow(0 0 7px #38aaffcc);
+}
+.df-streak-card.df-streak-tier-rainbow{
+  background:linear-gradient(110deg,#28152f,#182d52 35%,#174b48 68%,#49301b);
+  border:1px solid transparent;
+  background-image:linear-gradient(110deg,#28152f,#182d52 35%,#174b48 68%,#49301b),linear-gradient(100deg,#ff4d6d,#ffb84d,#f5ed55,#48dc8a,#43b9ff,#bd72ff,#ff4d6d);
+  background-origin:border-box;background-clip:padding-box,border-box;
+  box-shadow:0 8px 28px #a34be044;
+}
+.df-streak-tier-rainbow .df-streak-flame{
+  background:linear-gradient(135deg,#ff4d6d44,#48dc8a33,#43b9ff44,#bd72ff44);
+  border-color:#ffffff80;
+  animation:dfStreakRainbowGlow 5s linear infinite;
+}
+.df-streak-tier-rainbow .df-streak-fire{
+  animation:dfStreakFlameDance 3.6s ease-in-out infinite,dfStreakRainbowHue 7s linear infinite;
+  filter:drop-shadow(0 0 8px #fff9);
+}
+@keyframes dfStreakRainbowHue{from{filter:hue-rotate(0deg) saturate(1.8) drop-shadow(0 0 8px #fff8)}to{filter:hue-rotate(360deg) saturate(1.8) drop-shadow(0 0 8px #fff8)}}
+@keyframes dfStreakRainbowGlow{0%,100%{box-shadow:0 0 10px #ff4d6d55}33%{box-shadow:0 0 14px #48dc8a66}66%{box-shadow:0 0 14px #43b9ff66}}
 .df-streak-info{flex:1;min-width:0}
 .df-streak-title{font-size:14px;font-weight:900;color:#ffd3a4!important}
 .df-streak-count{margin-top:2px;font-size:26px;font-weight:1000;line-height:1.15;color:#fff!important}
@@ -2920,6 +2981,18 @@ window.dfInitialDataReady = loadRemoteAddons();
   function dfRefreshUploadStreak(ownedItems){
     const countEl=$("profileStreakCount"),stateEl=$("profileStreakState");
     if(!countEl||!stateEl)return;
+    const card=countEl.closest(".df-streak-card");
+    const setTier=value=>{
+      if(!card)return;
+      card.classList.remove("df-streak-tier-zero","df-streak-tier-orange","df-streak-tier-purple","df-streak-tier-blue","df-streak-tier-rainbow");
+      const tier=value>=1000000000?"rainbow":value>=1000?"blue":value>=500?"purple":value>0?"orange":"zero";
+      card.classList.add("df-streak-tier-"+tier);
+    };
+    const showCount=value=>{
+      const capped=Math.min(Math.max(0,value),1000000000);
+      countEl.textContent=new Intl.NumberFormat("id-ID").format(capped);
+      setTier(capped);
+    };
     const accepted=["add-ons","addon","add-on","worlds","world","texture packs/shader","texture packs","skin","minecraft apk"];
     const daySet=new Set((ownedItems||[]).filter(item=>{
       const c=String(item.cat||"").trim().toLowerCase();
@@ -2928,11 +3001,11 @@ window.dfInitialDataReady = loadRemoteAddons();
     const today=dfLocalDayKey(new Date());
     const yesterday=dfLocalDayKey(new Date(Date.now()-86400000));
     const latest=[...daySet].sort().pop();
-    if(!latest){countEl.textContent="0";stateEl.textContent="Belum ada unggahan. Tambahkan konten pertama hari ini!";return;}
-    if(latest!==today&&latest!==yesterday){countEl.textContent="0";stateEl.textContent="Streak terputus. Unggah konten hari ini untuk memulai lagi.";return;}
+    if(!latest){showCount(0);stateEl.textContent="Belum ada unggahan. Tambahkan konten pertama hari ini!";return;}
+    if(latest!==today&&latest!==yesterday){showCount(0);stateEl.textContent="Streak terputus. Unggah konten hari ini untuk memulai lagi.";return;}
     let cursor=dfDayNumber(latest),streak=0;
     while(daySet.has(new Date(cursor*86400000).toISOString().slice(0,10))){streak++;cursor--;}
-    countEl.textContent=String(streak);
+    showCount(streak);
     stateEl.textContent=latest===today?"🔥 Streak aktif! Kamu sudah unggah hari ini.":"Selesaikan satu unggahan hari ini agar streak tetap terjaga.";
   }
 
