@@ -1011,7 +1011,14 @@ body.profile-page .df-profile-tag:before{content:"✎ ";color:#ff3154}
 
 /* ===== DFCraft Daily Upload Streak ===== */
 .df-streak-card{display:flex;align-items:center;gap:14px;margin-top:13px;padding:15px 16px;border:1px solid #7a3d20;border-radius:17px;background:linear-gradient(110deg,#28170f,#402014 55%,#21130f);box-shadow:0 8px 24px #0003}
-.df-streak-flame{flex:0 0 54px;width:54px;height:54px;display:grid;place-items:center;border-radius:17px;background:#ff8a2520;border:1px solid #ff9b4545;font-size:32px}
+.df-streak-flame{position:relative;isolation:isolate;overflow:visible;flex:0 0 54px;width:54px;height:54px;display:grid;place-items:center;border-radius:17px;background:linear-gradient(145deg,#ff9b3528,#ff4c1020);border:1px solid #ff9b4560;font-size:32px;box-shadow:0 0 0 0 #ff792044;animation:dfStreakBoxPulse 2.1s ease-in-out infinite}
+.df-streak-fire{display:inline-block;transform-origin:50% 85%;filter:drop-shadow(0 0 5px #ff8a25aa);animation:dfStreakFlameDance .82s ease-in-out infinite alternate;will-change:transform,filter}
+.df-streak-flame:before,.df-streak-flame:after{content:"";position:absolute;z-index:-1;left:50%;bottom:9px;width:5px;height:5px;border-radius:50%;background:#ffd16b;opacity:0;pointer-events:none;animation:dfStreakSpark 1.7s ease-out infinite}
+.df-streak-flame:after{left:68%;bottom:14px;width:4px;height:4px;animation-delay:.85s}
+@keyframes dfStreakFlameDance{0%{transform:translateY(2px) rotate(-7deg) scale(.94,1.02);filter:drop-shadow(0 0 3px #ff7a20)}35%{transform:translateY(-1px) rotate(5deg) scale(1.06,.96)}70%{transform:translateY(-3px) rotate(-3deg) scale(.98,1.08);filter:drop-shadow(0 0 10px #ffb12e)}100%{transform:translateY(0) rotate(6deg) scale(1.04,.98);filter:drop-shadow(0 0 6px #ff5b18)}}
+@keyframes dfStreakBoxPulse{0%,100%{box-shadow:0 0 0 0 #ff792000,0 0 12px #ff792014}50%{box-shadow:0 0 0 5px #ff792012,0 0 22px #ff792044}}
+@keyframes dfStreakSpark{0%{transform:translate(-2px,5px) scale(.4);opacity:0}20%{opacity:.95}100%{transform:translate(-9px,-29px) scale(0);opacity:0}}
+@media(prefers-reduced-motion:reduce){.df-streak-flame,.df-streak-fire,.df-streak-flame:before,.df-streak-flame:after{animation:none!important}}
 .df-streak-info{flex:1;min-width:0}
 .df-streak-title{font-size:14px;font-weight:900;color:#ffd3a4!important}
 .df-streak-count{margin-top:2px;font-size:26px;font-weight:1000;line-height:1.15;color:#fff!important}
@@ -2784,7 +2791,7 @@ window.dfInitialDataReady = loadRemoteAddons();
         <div class="df-profile-stat"><span class="df-profile-stat-icon" aria-hidden="true">♥</span><strong id="profileStatLikes">0</strong><span>Total Like</span></div>
       </div>
       <section class="df-streak-card" aria-label="Streak unggah harian">
-        <div class="df-streak-flame" aria-hidden="true">🔥</div>
+        <div class="df-streak-flame" aria-hidden="true"><span class="df-streak-fire">🔥</span></div>
         <div class="df-streak-info">
           <div class="df-streak-title">DFCRAFT DAILY STREAK</div>
           <div class="df-streak-count"><span id="profileStreakCount">0</span> hari</div>
