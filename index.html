@@ -194,6 +194,8 @@ const APPWRITE_ADDON_STATS_TABLE_ID = "6b1335d00214705b3c2"; // Table: addon_sta
 const APPWRITE_REACTIONS_TABLE_ID = "6ac73dea0010f4fcc80d";
 const APPWRITE_BUCKET_ID = "6abc7be5001e2f4484e2";
 const APPWRITE_FUNCTION_ID = "6abf4d4e00211376fa26"; // Pemeriksa Konten DFCraft
+const APPWRITE_STREAK_FUNCTION_ID = "6ac8b6d902c08fb86603"; // Function lama Push, dialihkan khusus Daily Streak
+const APPWRITE_STREAK_TABLE_ID = "6b2e65ba00198f6060c7";
 
 const appwriteClient = new Appwrite.Client()
   .setEndpoint(APPWRITE_ENDPOINT)
@@ -225,6 +227,38 @@ async function appwriteJsonRequest(path, options={}) {
     throw err;
   }
   return data;
+}
+
+// Daily Streak tersimpan di Appwrite dan mengikuti akun yang sedang login.
+async function dfCallPersistentStreak(action){
+  if(!currentAppwriteUser) throw new Error("Silakan masuk ke akun DFCraft.");
+  const execUrl=APPWRITE_ENDPOINT+"/functions/"+encodeURIComponent(APPWRITE_STREAK_FUNCTION_ID)+"/executions";
+  const response=await fetch(execUrl,{
+    method:"POST",credentials:"include",
+    headers:{"Content-Type":"application/json","Accept":"application/json","X-Appwrite-Project":APPWRITE_PROJECT_ID,"X-Appwrite-Response-Format":"2.3.0"},
+    body:JSON.stringify({body:JSON.stringify({action}),async:false,path:"/",method:"POST",headers:{"Content-Type":"application/json"}})
+  });
+  let execution=null;try{execution=await response.json();}catch(_){}
+  if(!response.ok) throw new Error(execution?.message||("Function HTTP "+response.status));
+  let result=execution?.responseBody;
+  if(typeof result==="string"){try{result=JSON.parse(result);}catch(_){}}
+  if(!result||result.ok!==true) throw new Error(result?.error||"Respons Daily Streak tidak valid.");
+  return result;
+}
+async function dfLoadPersistentStreak(){
+  try{
+    const result=await dfCallPersistentStreak("get");
+    const countEl=$("profileStreakCount"),stateEl=$("profileStreakState");
+    if(!countEl||!stateEl)return;
+    const value=Math.min(1000000000,Math.max(0,Number(result.streak_count)||0));
+    countEl.textContent=new Intl.NumberFormat("id-ID").format(value);
+    const card=countEl.closest(".df-streak-card");
+    if(card){
+      card.classList.remove("df-streak-tier-zero","df-streak-tier-orange","df-streak-tier-purple","df-streak-tier-blue","df-streak-tier-rainbow");
+      card.classList.add("df-streak-tier-"+(value>=1000000000?"rainbow":value>=1000?"blue":value>=500?"purple":value>0?"orange":"zero"));
+    }
+    stateEl.textContent=result.tanggal_unggah_terakhir?"Data streak tersimpan di akun Appwrite.":"Mulai streak kamu dengan mengunggah konten hari ini!";
+  }catch(error){console.warn("[DFCraft] Daily Streak Appwrite belum dapat dimuat:",error);}
 }
 
 async function checkAppwriteTable() {
@@ -1019,18 +1053,19 @@ body.profile-page .df-profile-tag:before{content:"✎ ";color:#ff3154}
 @keyframes dfStreakBoxPulse{0%,100%{box-shadow:0 0 0 0 #ff792000,0 0 10px #ff792010}50%{box-shadow:0 0 0 3px #ff79200b,0 0 17px #ff79202b}}
 @keyframes dfStreakSpark{0%{transform:translate(-1px,3px) scale(.35);opacity:0}18%{opacity:.65}70%{opacity:.4}100%{transform:translate(-5px,-19px) scale(.1);opacity:0}}
 @media(prefers-reduced-motion:reduce){.df-streak-flame,.df-streak-fire,.df-streak-flame:before,.df-streak-flame:after{animation:none!important}}
-/* Warna api berubah mengikuti jumlah hari streak */
-.df-streak-card.df-streak-tier-zero{
-  background:linear-gradient(110deg,#20242b,#343a43 55%,#1d2229);
-  border-color:#737b86;
-}
-.df-streak-tier-zero .df-streak-flame{
-  background:linear-gradient(145deg,#aeb5bf30,#747d8b20);
-  border-color:#929ba866;
-  box-shadow:0 0 12px #aeb5bf20;
-}
+/* Warna abu-abu hanya diterapkan pada ikon api saat streak 0.
+   Latar kartu dan kotak ikon tetap memakai warna desain normal. */
 .df-streak-tier-zero .df-streak-fire{
+  animation:dfStreakFlameDanceGray 3.6s ease-in-out infinite;
   filter:grayscale(1) brightness(1.15) drop-shadow(0 0 5px #aeb5bf88);
+}
+.df-streak-tier-zero .df-streak-flame:before,
+.df-streak-tier-zero .df-streak-flame:after{display:none}
+@keyframes dfStreakFlameDanceGray{
+  0%,100%{transform:translate3d(0,1px,0) rotate(-2deg) scale(.98,1.02)}
+  25%{transform:translate3d(1px,-1px,0) rotate(2deg) scale(1.015,.99)}
+  50%{transform:translate3d(-1px,-2px,0) rotate(-1deg) scale(.99,1.045)}
+  75%{transform:translate3d(0,0,0) rotate(1.5deg) scale(1.01,1)}
 }
 .df-streak-card.df-streak-tier-orange{
   background:linear-gradient(110deg,#28170f,#402014 55%,#21130f);
@@ -1513,9 +1548,7 @@ async function loadRemoteAddons(){
     console.error("[DFCraft] Appwrite load gagal:", e);
     appwriteReady=false;
     items=[];
-    if(typeof window.DFCraftMarkStreakServerOutage==="function") window.DFCraftMarkStreakServerOutage();
     render();
-    if(typeof window.DFCraftShowStreakBackup==="function") window.DFCraftShowStreakBackup();
 
     // Bedakan project yang dijeda dari server/database yang di-reset atau hilang.
     const rawMessage=String((e && e.message) || e || "Koneksi server belum berhasil.");
@@ -2622,6 +2655,11 @@ $("save").onclick=async()=>{
       })
     });
     const creatorName=((currentAppwriteUser.prefs||{}).username || currentAppwriteUser.name || "DFCraft");
+    const streakEligible=["Add-Ons","Worlds","Texture Packs","Skin","Minecraft APK"].includes(cat);
+    if(streakEligible){
+      try{await dfCallPersistentStreak("record-upload");}
+      catch(streakError){console.warn("[DFCraft] Unggahan berhasil, tetapi Daily Streak belum tersimpan:",streakError);}
+    }
     const mediaType=(selectedImageFile.type||"").startsWith("video/")?"video":"image";
     items.unshift({id:row.$id,name,image:imageUrl,mediaType,link,cat,owner:currentAppwriteUser.$id,ownerName:creatorName,fileId:imageId,createdAt:row.$createdAt||new Date().toISOString()});
     ["name","link"].forEach(id=>$(id).value="");if($("linkValidationStatus"))$("linkValidationStatus").textContent="";$("image").value="";selectedImageFile=null;$("imagePreview").textContent="Belum ada media dipilih";$("modal").style.display="none";page="home";render();if(typeof window.DFCraftRefreshProfileStats==="function")window.DFCraftRefreshProfileStats();
@@ -2980,28 +3018,6 @@ window.dfInitialDataReady = loadRemoteAddons();
     const parts=key.split("-").map(Number);
     return Math.floor(Date.UTC(parts[0],parts[1]-1,parts[2])/86400000);
   }
-  function dfStreakBackupKey(){
-    const uid=currentAppwriteUser && currentAppwriteUser.$id;
-    return uid ? "dfcraft_streak_backup_v1_"+uid : "";
-  }
-  function dfReadStreakBackup(){
-    const key=dfStreakBackupKey();
-    if(!key)return null;
-    try{return JSON.parse(localStorage.getItem(key)||"null");}catch(_){return null;}
-  }
-  function dfWriteStreakBackup(data){
-    const key=dfStreakBackupKey();
-    if(!key)return;
-    try{localStorage.setItem(key,JSON.stringify(data));}catch(e){console.warn("[DFCraft] Cadangan streak lokal gagal disimpan:",e);}
-  }
-  function dfMarkStreakServerOutage(){
-    const key=dfStreakBackupKey();
-    if(!key)return;
-    const saved=dfReadStreakBackup()||{days:[]};
-    if(!saved.outageSince)saved.outageSince=dfLocalDayKey(new Date());
-    saved.savedAt=new Date().toISOString();
-    dfWriteStreakBackup(saved);
-  }
   function dfRefreshUploadStreak(ownedItems){
     const countEl=$("profileStreakCount"),stateEl=$("profileStreakState");
     if(!countEl||!stateEl)return;
@@ -3016,77 +3032,23 @@ window.dfInitialDataReady = loadRemoteAddons();
       const capped=Math.min(Math.max(0,value),1000000000);
       countEl.textContent=new Intl.NumberFormat("id-ID").format(capped);
       setTier(capped);
-      return capped;
     };
     const accepted=["add-ons","addon","add-on","worlds","world","texture packs/shader","texture packs","skin","minecraft apk"];
-    const remoteDays=(ownedItems||[]).filter(item=>{
+    const daySet=new Set((ownedItems||[]).filter(item=>{
       const c=String(item.cat||"").trim().toLowerCase();
       return accepted.includes(c);
-    }).map(item=>dfLocalDayKey(item.createdAt)).filter(Boolean);
-    const backup=dfReadStreakBackup()||{days:[]};
-    const daySet=new Set([...(backup.days||[]),...remoteDays]);
+    }).map(item=>dfLocalDayKey(item.createdAt)).filter(Boolean));
     const today=dfLocalDayKey(new Date());
-    let outageProtected=false;
-
-    // Jika situs sempat mencatat server sedang gangguan, hari-hari selama gangguan
-    // dijadikan masa perlindungan streak. Ini hanya berlaku bila streak masih aktif
-    // tepat sebelum gangguan terdeteksi.
-    if(backup.outageSince){
-      const latestBefore=[...daySet].sort().pop();
-      if(latestBefore && dfDayNumber(latestBefore)>=dfDayNumber(backup.outageSince)-1){
-        let cursor=dfDayNumber(latestBefore)+1;
-        const end=dfDayNumber(today);
-        while(cursor<=end){
-          daySet.add(new Date(cursor*86400000).toISOString().slice(0,10));
-          cursor++;
-        }
-        outageProtected=true;
-      }
-      delete backup.outageSince;
-    }
-
+    const yesterday=dfLocalDayKey(new Date(Date.now()-86400000));
     const latest=[...daySet].sort().pop();
-    let streak=0;
-    if(latest){
-      const yesterday=dfLocalDayKey(new Date(Date.now()-86400000));
-      if(latest===today||latest===yesterday){
-        let cursor=dfDayNumber(latest);
-        while(daySet.has(new Date(cursor*86400000).toISOString().slice(0,10))){streak++;cursor--;}
-      }
-    }
-    const capped=showCount(streak);
-    const savedDays=[...daySet].sort().slice(-5000);
-    dfWriteStreakBackup({
-      days:savedDays,
-      lastDate:latest||backup.lastDate||"",
-      streak:capped,
-      savedAt:new Date().toISOString()
-    });
-
-    if(outageProtected){
-      stateEl.textContent="🛡️ Streak dipertahankan selama server DFCraft mengalami gangguan.";
-    }else if(!latest){
-      stateEl.textContent="Belum ada unggahan. Tambahkan konten pertama hari ini!";
-    }else if(streak===0){
-      stateEl.textContent="Streak terputus. Unggah konten hari ini untuk memulai lagi.";
-    }else{
-      stateEl.textContent=latest===today?"🔥 Streak aktif! Kamu sudah unggah hari ini.":"Selesaikan satu unggahan hari ini agar streak tetap terjaga.";
-    }
+    if(!latest){showCount(0);stateEl.textContent="Belum ada unggahan. Tambahkan konten pertama hari ini!";return;}
+    if(latest!==today&&latest!==yesterday){showCount(0);stateEl.textContent="Streak terputus. Unggah konten hari ini untuk memulai lagi.";return;}
+    let cursor=dfDayNumber(latest),streak=0;
+    while(daySet.has(new Date(cursor*86400000).toISOString().slice(0,10))){streak++;cursor--;}
+    showCount(streak);
+    stateEl.textContent=latest===today?"🔥 Streak aktif! Kamu sudah unggah hari ini.":"Selesaikan satu unggahan hari ini agar streak tetap terjaga.";
   }
-  window.DFCraftMarkStreakServerOutage=dfMarkStreakServerOutage;
-  window.DFCraftShowStreakBackup=function(){
-    const backup=dfReadStreakBackup();
-    const countEl=$("profileStreakCount"),stateEl=$("profileStreakState");
-    if(!backup||!countEl||!stateEl)return;
-    const count=Math.min(Math.max(0,Number(backup.streak)||0),1000000000);
-    countEl.textContent=new Intl.NumberFormat("id-ID").format(count);
-    const card=countEl.closest(".df-streak-card");
-    if(card){
-      card.classList.remove("df-streak-tier-zero","df-streak-tier-orange","df-streak-tier-purple","df-streak-tier-blue","df-streak-tier-rainbow");
-      card.classList.add("df-streak-tier-"+(count>=1000000000?"rainbow":count>=1000?"blue":count>=500?"purple":count>0?"orange":"zero"));
-    }
-    stateEl.textContent="⚠️ Server tidak tersedia. Streak sementara dipulihkan dari cadangan di perangkat ini.";
-  };
+
   async function refreshProfileStats(){
     const addOnEl=$('profileStatAddons');
     const downloadsEl=$('profileStatDownloads');
@@ -3098,6 +3060,8 @@ window.dfInitialDataReady = loadRemoteAddons();
     const owned=Array.isArray(items)?items.filter(isAddonOwner):[];
     if(addOnEl)addOnEl.textContent=String(owned.length);
     dfRefreshUploadStreak(owned);
+    // Nilai permanen Appwrite menjadi sumber utama; perhitungan lokal hanya fallback tampilan.
+    dfLoadPersistentStreak();
 
     // Jumlah unduhan global dihitung dari tabel download_logs untuk semua Add-On milik akun ini.
     if(downloadsEl)downloadsEl.textContent='…';
