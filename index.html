@@ -3775,6 +3775,60 @@ window.dfInitialDataReady = loadRemoteAddons();
 })();
 </script>
 
+
+
+<!-- DFCraft custom alert: mengganti kotak alert bawaan browser dengan dialog bertema DFCraft. -->
+<style id="dfcraft-custom-alert-style">
+#dfcraftCustomAlert{position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(2,6,15,.76);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+#dfcraftCustomAlert.dfca-open{display:flex;animation:dfcaFade .18s ease-out}
+#dfcraftCustomAlert .dfca-card{width:min(100%,390px);box-sizing:border-box;position:relative;overflow:hidden;padding:23px 21px 19px;border:1px solid rgba(80,150,255,.55);border-radius:21px;background:linear-gradient(145deg,#101c32 0%,#0a1222 58%,#17112c 100%);box-shadow:0 22px 65px rgba(0,0,0,.55),0 0 28px rgba(49,111,255,.12);color:#f5f8ff;animation:dfcaPop .22s cubic-bezier(.2,.8,.2,1)}
+#dfcraftCustomAlert .dfca-card:before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,#ff315f,#8c42ff,#20baff)}
+#dfcraftCustomAlert .dfca-top{display:flex;align-items:center;gap:13px;margin-bottom:16px}
+#dfcraftCustomAlert .dfca-icon{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(145deg,rgba(255,180,65,.2),rgba(255,65,104,.12));border:1px solid rgba(255,185,90,.35);font-size:25px;box-shadow:inset 0 0 18px rgba(255,167,64,.08)}
+#dfcraftCustomAlert .dfca-kicker{font-size:10px;letter-spacing:1.25px;font-weight:900;color:#91a9d0;margin:0 0 4px}
+#dfcraftCustomAlert .dfca-title{font-size:19px;line-height:1.25;font-weight:850;margin:0;color:#fff}
+#dfcraftCustomAlert .dfca-message{font-size:15px;line-height:1.6;color:#cbd6e8;margin:0 1px 21px;white-space:pre-wrap;overflow-wrap:anywhere}
+#dfcraftCustomAlert .dfca-ok{width:100%;min-height:47px;border:0;border-radius:13px;background:linear-gradient(105deg,#2459c8,#7540df 58%,#a52a9b);color:white;font-size:15px;font-weight:800;letter-spacing:.2px;box-shadow:0 7px 18px rgba(65,76,210,.25);cursor:pointer}
+#dfcraftCustomAlert .dfca-ok:active{transform:scale(.985)}
+@keyframes dfcaFade{from{opacity:0}to{opacity:1}}@keyframes dfcaPop{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+body.light #dfcraftCustomAlert .dfca-card{background:linear-gradient(145deg,#fff,#edf3ff 70%,#f7efff);color:#17243a}body.light #dfcraftCustomAlert .dfca-title{color:#17243a}body.light #dfcraftCustomAlert .dfca-message{color:#53627a}
+</style>
+<div id="dfcraftCustomAlert" role="dialog" aria-modal="true" aria-labelledby="dfcaTitle" aria-describedby="dfcaMessage">
+  <div class="dfca-card">
+    <div class="dfca-top"><div class="dfca-icon" id="dfcaIcon" aria-hidden="true">ℹ️</div><div><p class="dfca-kicker">DFCRAFT • PEMBERITAHUAN</p><h2 class="dfca-title" id="dfcaTitle">Periksa kembali</h2></div></div>
+    <p class="dfca-message" id="dfcaMessage"></p>
+    <button class="dfca-ok" id="dfcaOk" type="button">Mengerti</button>
+  </div>
+</div>
+<script id="dfcraft-custom-alert-script">
+(function(){
+  const nativeAlert=window.alert.bind(window);
+  function close(){const box=document.getElementById('dfcraftCustomAlert');if(box)box.classList.remove('dfca-open');document.body.classList.remove('dfca-alert-open');}
+  window.alert=function(message){
+    const box=document.getElementById('dfcraftCustomAlert');
+    if(!box){nativeAlert(message);return;}
+    const msg=String(message==null?'':message);
+    const low=msg.toLowerCase();
+    let title='Periksa kembali',icon='ℹ️';
+    if(/isi nama|pilih gambar|belum lengkap|wajib diisi/.test(low)){title='Data belum lengkap';icon='📝';}
+    else if(/berhasil|sukses/.test(low)){title='Berhasil';icon='✅';}
+    else if(/gagal|tidak dapat|tidak bisa|error|ditolak|blokir|tidak cocok/.test(low)){title='Belum berhasil';icon='⚠️';}
+    else if(/masuk terlebih dahulu|silakan masuk/.test(low)){title='Perlu masuk akun';icon='🔐';}
+    document.getElementById('dfcaTitle').textContent=title;
+    document.getElementById('dfcaIcon').textContent=icon;
+    document.getElementById('dfcaMessage').textContent=msg;
+    box.classList.add('dfca-open');document.body.classList.add('dfca-alert-open');
+    document.getElementById('dfcaOk').focus();
+  };
+  document.addEventListener('DOMContentLoaded',function(){
+    const box=document.getElementById('dfcraftCustomAlert'),ok=document.getElementById('dfcaOk');
+    if(ok)ok.addEventListener('click',close);
+    if(box)box.addEventListener('click',e=>{if(e.target===box)close();});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&box&&box.classList.contains('dfca-open'))close();});
+  });
+})();
+</script>
+
 </body></html>
 <style>
 .password-eye{font-size:0;position:relative}
