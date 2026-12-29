@@ -1045,7 +1045,7 @@ body.profile-page .df-profile-tag:before{content:"✎ ";color:#ff3154}
 
 /* ===== DFCraft Daily Upload Streak ===== */
 .df-streak-card{display:flex;align-items:center;gap:14px;margin-top:13px;padding:15px 16px;border:1px solid #7a3d20;border-radius:17px;background:linear-gradient(110deg,#28170f,#402014 55%,#21130f);box-shadow:0 8px 24px #0003}
-.df-streak-flame{position:relative;isolation:isolate;overflow:visible;flex:0 0 54px;width:54px;height:54px;display:grid;place-items:center;border-radius:17px;background:linear-gradient(145deg,#ff9b3528,#ff4c1020);border:1px solid #ff9b4560;font-size:32px;box-shadow:0 0 0 0 #ff792044;animation:dfStreakBoxPulse 4.8s ease-in-out infinite}
+.df-streak-flame{cursor:pointer;appearance:none;-webkit-appearance:none;padding:0;color:inherit;position:relative;isolation:isolate;overflow:visible;flex:0 0 54px;width:54px;height:54px;display:grid;place-items:center;border-radius:17px;background:linear-gradient(145deg,#ff9b3528,#ff4c1020);border:1px solid #ff9b4560;font-size:32px;box-shadow:0 0 0 0 #ff792044;animation:dfStreakBoxPulse 4.8s ease-in-out infinite}
 .df-streak-fire{display:inline-block;transform-origin:50% 88%;filter:drop-shadow(0 0 5px #ff8a25aa);animation:dfStreakFlameDance 3.6s ease-in-out infinite;will-change:transform,filter}
 .df-streak-flame:before,.df-streak-flame:after{content:"";position:absolute;z-index:-1;left:50%;bottom:9px;width:5px;height:5px;border-radius:50%;background:#ffd16b;opacity:0;pointer-events:none;animation:dfStreakSpark 3.8s ease-out infinite}
 .df-streak-flame:after{left:68%;bottom:14px;width:4px;height:4px;animation-delay:1.9s}
@@ -2892,7 +2892,7 @@ window.dfInitialDataReady = loadRemoteAddons();
         <div class="df-profile-stat"><span class="df-profile-stat-icon" aria-hidden="true">♥</span><strong id="profileStatLikes">0</strong><span>Total Like</span></div>
       </div>
       <section class="df-streak-card" aria-label="Streak unggah harian">
-        <div class="df-streak-flame" aria-hidden="true"><span class="df-streak-fire">🔥</span></div>
+        <button type="button" class="df-streak-flame" id="dfStreakToggle" aria-label="Tampilkan ikon Daily Streak di menu utama" aria-expanded="false"><span class="df-streak-fire">🔥</span></button>
         <div class="df-streak-info">
           <div class="df-streak-title">DFCRAFT DAILY STREAK</div>
           <div class="df-streak-count"><span id="profileStreakCount">0</span> hari</div>
@@ -3700,6 +3700,79 @@ window.dfInitialDataReady = loadRemoteAddons();
   }
 }
 </style>
+
+
+<style>
+/* Ikon Daily Streak kecil yang bisa dipindah di atas menu utama. */
+#dfFloatingStreak{
+  position:fixed!important;z-index:99990!important;left:auto;top:auto;right:16px;bottom:104px;
+  width:42px;height:42px;min-width:42px;min-height:42px;padding:0;margin:0;
+  display:none;align-items:center;justify-content:center;border-radius:50%;
+  border:1px solid #61738b;background:linear-gradient(145deg,#17263b,#0b1423);
+  box-shadow:0 5px 18px #0008;cursor:grab;touch-action:none;user-select:none;
+  -webkit-user-select:none;-webkit-tap-highlight-color:transparent;font-size:25px;
+}
+#dfFloatingStreak.is-visible{display:flex}
+#dfFloatingStreak:active{cursor:grabbing}
+#dfFloatingStreak .df-streak-fire{font-size:25px;pointer-events:none}
+#dfFloatingStreak.df-streak-tier-zero .df-streak-fire{filter:grayscale(1) brightness(1.15) drop-shadow(0 0 4px #aeb5bf88)}
+#dfFloatingStreak.df-streak-tier-orange .df-streak-fire{filter:drop-shadow(0 0 5px #ff8a25aa)}
+#dfFloatingStreak.df-streak-tier-purple .df-streak-fire{filter:hue-rotate(245deg) saturate(1.55) drop-shadow(0 0 6px #c05bffcc)}
+#dfFloatingStreak.df-streak-tier-blue .df-streak-fire{filter:hue-rotate(175deg) saturate(1.65) drop-shadow(0 0 6px #38aaffcc)}
+#dfFloatingStreak.df-streak-tier-rainbow .df-streak-fire{filter:drop-shadow(0 0 7px #fff9);animation:dfStreakRainbowHue 7s linear infinite}
+</style>
+<script>
+(function(){
+  function initFloatingStreak(){
+    const source=document.getElementById('dfStreakToggle');
+    if(!source||document.getElementById('dfFloatingStreak'))return;
+    const floating=document.createElement('button');
+    floating.type='button';floating.id='dfFloatingStreak';
+    floating.setAttribute('aria-label','Sembunyikan ikon Daily Streak');
+    floating.innerHTML='<span class="df-streak-fire">🔥</span>';
+    document.body.appendChild(floating);
+    let startX=0,startY=0,originX=0,originY=0,moved=false,dragging=false;
+    function syncTier(){
+      const card=source.closest('.df-streak-card');
+      if(!card)return;
+      floating.classList.remove('df-streak-tier-zero','df-streak-tier-orange','df-streak-tier-purple','df-streak-tier-blue','df-streak-tier-rainbow');
+      for(const tier of ['zero','orange','purple','blue','rainbow']){
+        if(card.classList.contains('df-streak-tier-'+tier)){floating.classList.add('df-streak-tier-'+tier);break;}
+      }
+    }
+    source.addEventListener('click',function(){
+      syncTier();
+      const visible=floating.classList.toggle('is-visible');
+      source.setAttribute('aria-expanded',String(visible));
+      if(visible){floating.style.left='auto';floating.style.top='auto';floating.style.right='16px';floating.style.bottom='104px';}
+    });
+    floating.addEventListener('pointerdown',function(e){
+      if(e.button!==undefined&&e.button!==0)return;
+      dragging=true;moved=false;startX=e.clientX;startY=e.clientY;
+      const r=floating.getBoundingClientRect();originX=r.left;originY=r.top;
+      floating.setPointerCapture(e.pointerId);e.preventDefault();
+    });
+    floating.addEventListener('pointermove',function(e){
+      if(!dragging)return;
+      const dx=e.clientX-startX,dy=e.clientY-startY;
+      if(Math.abs(dx)+Math.abs(dy)>5)moved=true;
+      if(!moved)return;
+      const x=Math.max(0,Math.min(window.innerWidth-floating.offsetWidth,originX+dx));
+      const y=Math.max(0,Math.min(window.innerHeight-floating.offsetHeight,originY+dy));
+      floating.style.left=x+'px';floating.style.top=y+'px';floating.style.right='auto';floating.style.bottom='auto';
+    });
+    function finishDrag(){
+      if(!dragging)return;dragging=false;
+      if(!moved){floating.classList.remove('is-visible');source.setAttribute('aria-expanded','false');}
+    }
+    floating.addEventListener('pointerup',finishDrag);
+    floating.addEventListener('pointercancel',function(){dragging=false;});
+    floating.addEventListener('click',function(e){e.preventDefault();});
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initFloatingStreak,{once:true});
+  else initFloatingStreak();
+})();
+</script>
 
 </body></html>
 <style>
