@@ -1513,7 +1513,9 @@ async function loadRemoteAddons(){
     console.error("[DFCraft] Appwrite load gagal:", e);
     appwriteReady=false;
     items=[];
+    if(typeof window.DFCraftMarkStreakServerOutage==="function") window.DFCraftMarkStreakServerOutage();
     render();
+    if(typeof window.DFCraftShowStreakBackup==="function") window.DFCraftShowStreakBackup();
 
     // Bedakan project yang dijeda dari server/database yang di-reset atau hilang.
     const rawMessage=String((e && e.message) || e || "Koneksi server belum berhasil.");
@@ -2978,6 +2980,28 @@ window.dfInitialDataReady = loadRemoteAddons();
     const parts=key.split("-").map(Number);
     return Math.floor(Date.UTC(parts[0],parts[1]-1,parts[2])/86400000);
   }
+  function dfStreakBackupKey(){
+    const uid=currentAppwriteUser && currentAppwriteUser.$id;
+    return uid ? "dfcraft_streak_backup_v1_"+uid : "";
+  }
+  function dfReadStreakBackup(){
+    const key=dfStreakBackupKey();
+    if(!key)return null;
+    try{return JSON.parse(localStorage.getItem(key)||"null");}catch(_){return null;}
+  }
+  function dfWriteStreakBackup(data){
+    const key=dfStreakBackupKey();
+    if(!key)return;
+    try{localStorage.setItem(key,JSON.stringify(data));}catch(e){console.warn("[DFCraft] Cadangan streak lokal gagal disimpan:",e);}
+  }
+  function dfMarkStreakServerOutage(){
+    const key=dfStreakBackupKey();
+    if(!key)return;
+    const saved=dfReadStreakBackup()||{days:[]};
+    if(!saved.outageSince)saved.outageSince=dfLocalDayKey(new Date());
+    saved.savedAt=new Date().toISOString();
+    dfWriteStreakBackup(saved);
+  }
   function dfRefreshUploadStreak(ownedItems){
     const countEl=$("profileStreakCount"),stateEl=$("profileStreakState");
     if(!countEl||!stateEl)return;
@@ -2992,23 +3016,77 @@ window.dfInitialDataReady = loadRemoteAddons();
       const capped=Math.min(Math.max(0,value),1000000000);
       countEl.textContent=new Intl.NumberFormat("id-ID").format(capped);
       setTier(capped);
+      return capped;
     };
     const accepted=["add-ons","addon","add-on","worlds","world","texture packs/shader","texture packs","skin","minecraft apk"];
-    const daySet=new Set((ownedItems||[]).filter(item=>{
+    const remoteDays=(ownedItems||[]).filter(item=>{
       const c=String(item.cat||"").trim().toLowerCase();
       return accepted.includes(c);
-    }).map(item=>dfLocalDayKey(item.createdAt)).filter(Boolean));
+    }).map(item=>dfLocalDayKey(item.createdAt)).filter(Boolean);
+    const backup=dfReadStreakBackup()||{days:[]};
+    const daySet=new Set([...(backup.days||[]),...remoteDays]);
     const today=dfLocalDayKey(new Date());
-    const yesterday=dfLocalDayKey(new Date(Date.now()-86400000));
-    const latest=[...daySet].sort().pop();
-    if(!latest){showCount(0);stateEl.textContent="Belum ada unggahan. Tambahkan konten pertama hari ini!";return;}
-    if(latest!==today&&latest!==yesterday){showCount(0);stateEl.textContent="Streak terputus. Unggah konten hari ini untuk memulai lagi.";return;}
-    let cursor=dfDayNumber(latest),streak=0;
-    while(daySet.has(new Date(cursor*86400000).toISOString().slice(0,10))){streak++;cursor--;}
-    showCount(streak);
-    stateEl.textContent=latest===today?"🔥 Streak aktif! Kamu sudah unggah hari ini.":"Selesaikan satu unggahan hari ini agar streak tetap terjaga.";
-  }
+    let outageProtected=false;
 
+    // Jika situs sempat mencatat server sedang gangguan, hari-hari selama gangguan
+    // dijadikan masa perlindungan streak. Ini hanya berlaku bila streak masih aktif
+    // tepat sebelum gangguan terdeteksi.
+    if(backup.outageSince){
+      const latestBefore=[...daySet].sort().pop();
+      if(latestBefore && dfDayNumber(latestBefore)>=dfDayNumber(backup.outageSince)-1){
+        let cursor=dfDayNumber(latestBefore)+1;
+        const end=dfDayNumber(today);
+        while(cursor<=end){
+          daySet.add(new Date(cursor*86400000).toISOString().slice(0,10));
+          cursor++;
+        }
+        outageProtected=true;
+      }
+      delete backup.outageSince;
+    }
+
+    const latest=[...daySet].sort().pop();
+    let streak=0;
+    if(latest){
+      const yesterday=dfLocalDayKey(new Date(Date.now()-86400000));
+      if(latest===today||latest===yesterday){
+        let cursor=dfDayNumber(latest);
+        while(daySet.has(new Date(cursor*86400000).toISOString().slice(0,10))){streak++;cursor--;}
+      }
+    }
+    const capped=showCount(streak);
+    const savedDays=[...daySet].sort().slice(-5000);
+    dfWriteStreakBackup({
+      days:savedDays,
+      lastDate:latest||backup.lastDate||"",
+      streak:capped,
+      savedAt:new Date().toISOString()
+    });
+
+    if(outageProtected){
+      stateEl.textContent="🛡️ Streak dipertahankan selama server DFCraft mengalami gangguan.";
+    }else if(!latest){
+      stateEl.textContent="Belum ada unggahan. Tambahkan konten pertama hari ini!";
+    }else if(streak===0){
+      stateEl.textContent="Streak terputus. Unggah konten hari ini untuk memulai lagi.";
+    }else{
+      stateEl.textContent=latest===today?"🔥 Streak aktif! Kamu sudah unggah hari ini.":"Selesaikan satu unggahan hari ini agar streak tetap terjaga.";
+    }
+  }
+  window.DFCraftMarkStreakServerOutage=dfMarkStreakServerOutage;
+  window.DFCraftShowStreakBackup=function(){
+    const backup=dfReadStreakBackup();
+    const countEl=$("profileStreakCount"),stateEl=$("profileStreakState");
+    if(!backup||!countEl||!stateEl)return;
+    const count=Math.min(Math.max(0,Number(backup.streak)||0),1000000000);
+    countEl.textContent=new Intl.NumberFormat("id-ID").format(count);
+    const card=countEl.closest(".df-streak-card");
+    if(card){
+      card.classList.remove("df-streak-tier-zero","df-streak-tier-orange","df-streak-tier-purple","df-streak-tier-blue","df-streak-tier-rainbow");
+      card.classList.add("df-streak-tier-"+(count>=1000000000?"rainbow":count>=1000?"blue":count>=500?"purple":count>0?"orange":"zero"));
+    }
+    stateEl.textContent="⚠️ Server tidak tersedia. Streak sementara dipulihkan dari cadangan di perangkat ini.";
+  };
   async function refreshProfileStats(){
     const addOnEl=$('profileStatAddons');
     const downloadsEl=$('profileStatDownloads');
