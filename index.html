@@ -142,6 +142,68 @@ body.light .grid .df-neon-card .body{background:linear-gradient(145deg,#17102b,#
   .grid .df-neon-card .download{min-height:42px;font-size:13px}
 }
 
+
+/* DFCraft: tampilan daftar unduhan dan tombol aksi modern */
+</style>
+<style>
+body.downloads-page .recommend-wrap{display:none!important}
+body.downloads-page .chips{display:none!important}
+body.downloads-page .section{padding-top:12px}
+body.downloads-page #title{margin-top:0}
+.df-download-icon{width:15px;height:15px}
+</script>
+
+
+
+
+
+
+
+
+
+
+<style id="dfcraft-page-header-nav-fix">
+  /* Kolom pencarian hanya ditampilkan di Beranda. */
+  body.add-page .top #search,
+  body.settings-page .top #search,
+  body.downloads-page .top #search{
+    display:none !important;
+  }
+body.add-page .top,
+  body.settings-page .top,
+  body.downloads-page .top{
+    justify-content:flex-end;
+    min-height:70px;
+  }
+)();
+</script>
+
+
+<style id="dfcraft-download-list-layout">
+/* Baris unduhan DFCraft: tombol aksi modern, jelas, dan nyaman disentuh. */
+body.downloads-page #grid{display:flex!important;flex-direction:column!important;gap:14px!important;padding-bottom:16px}
+body.downloads-page .download-card.df-download-row{display:flex;align-items:center;gap:12px;min-height:112px;padding:12px;background:linear-gradient(145deg,#202a38,#151e2b);border:1px solid rgba(148,177,216,.22);border-radius:16px;box-shadow:0 7px 20px rgba(0,0,0,.2);overflow:hidden}
+body.downloads-page .df-download-icon{width:68px;height:68px;flex:0 0 68px;display:grid;place-items:center;background:#101722;border:1px solid rgba(255,255,255,.12);border-radius:12px;overflow:hidden;color:#a9b6d1;font-size:38px}
+body.downloads-page .df-download-icon .download-media{width:100%;height:100%;aspect-ratio:1;object-fit:cover}
+body.downloads-page .download-body{min-width:0;flex:1;padding:0;overflow:hidden}
+body.downloads-page .download-name{font-size:15px;line-height:1.35;font-weight:750;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;color:#f4f7fb}
+body.downloads-page .download-date{font-size:11px;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#aebbd0}
+body.downloads-page .df-download-size{display:inline-flex;align-items:center;gap:5px;margin-top:7px;padding:5px 10px;background:rgba(91,205,112,.16);border:1px solid rgba(91,205,112,.28);border-radius:7px;color:#8ce69b;font-weight:700;font-size:11px;min-width:58px;text-align:center}
+body.downloads-page .download-actions{display:flex;flex:0 0 auto;gap:8px;margin:0;align-items:center}
+body.downloads-page .download-actions a,body.downloads-page .download-actions button{appearance:none;-webkit-appearance:none;width:42px;height:42px;flex:0 0 42px;padding:0;border:1px solid rgba(255,255,255,.12);border-radius:13px;background:#253246;color:#e9f1fc;line-height:1;display:grid;place-items:center;box-shadow:0 3px 8px rgba(0,0,0,.18);transition:transform .16s ease,filter .16s ease,border-color .16s ease;cursor:pointer;text-decoration:none}
+body.downloads-page .download-actions a:active,body.downloads-page .download-actions button:active{transform:scale(.92);filter:brightness(1.15)}
+body.downloads-page .download-actions svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+body.downloads-page .download-actions .action-download{background:linear-gradient(145deg,#173d34,#1c5945);color:#79e7a2;border-color:rgba(91,220,151,.28)}
+body.downloads-page .download-actions .action-share{background:linear-gradient(145deg,#173b62,#24558b);color:#91c8ff;border-color:rgba(107,177,255,.3)}
+body.downloads-page .download-actions .action-delete{background:linear-gradient(145deg,#51252f,#71303a);color:#ff9aa2;border-color:rgba(255,122,139,.28)}
+body.downloads-page .download-actions a:hover,body.downloads-page .download-actions button:hover{transform:translateY(-2px);filter:brightness(1.16)}
+body.downloads-page .download-card.df-download-row{gap:8px;padding:9px;border-radius:13px}
+body.downloads-page .df-download-icon{width:56px;height:56px;flex-basis:56px}
+body.downloads-page .download-actions{gap:5px}
+body.downloads-page .download-actions a,body.downloads-page .download-actions button{width:36px;height:38px;flex-basis:36px;border-radius:11px}
+body.downloads-page .download-actions svg{width:18px;height:18px}
+body.downloads-page .download-name{font-size:13px}
+body.downloads-page .download-date{font-size:10px}
 </style>
 <style>
 .settings-extra{display:grid;gap:12px;margin-top:14px}
@@ -1999,7 +2061,30 @@ function bindDownloadLinks(){
     dfRecordGlobalDownload(item);
   });
 }
-function downloadCardHTML(x){let date=new Date(x.downloadedAt);let when=isNaN(date)?"":date.toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"});return `<article class="download-card">${mediaHTML(x,"download-media")}<div class="download-body"><div class="download-name">${esc(x.name)}</div><div class="download-date">${t("downloaded")}: ${esc(when)}</div><div class="download-actions"><a class="redownload" href="${esc(x.link)}" target="_blank" rel="noopener" data-download-id="${esc(x.id)}">${t("downloadAgain")}</a><button class="remove-download" data-remove-download="${esc(x.id)}">${t("deleteHistory")}</button></div></div></article>`}
+function downloadCardHTML(x){
+  let date=new Date(x.downloadedAt);
+  let when=isNaN(date)?"":date.toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"});
+  const size=x.size||x.fileSize||x.file_size||"Add-On";
+  return `<article class="download-card df-download-row">
+    <div class="df-download-icon">${x.image?mediaHTML(x,"download-media"):"<span aria-hidden=\"true\">▧</span>"}</div>
+    <div class="download-body">
+      <div class="download-name">${esc(x.name||"File DFCraft")}</div>
+      <div class="download-date">${esc(when)}</div>
+      <span class="df-download-size">${esc(String(size))}</span>
+    </div>
+    <div class="download-actions" aria-label="Aksi unduhan">
+      <a class="redownload action-download" href="${esc(x.link||"#")}" target="_blank" rel="noopener" data-download-id="${esc(x.id)}" aria-label="Unduh lagi" title="Unduh lagi">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4M5 17v3h14v-3"/></svg>
+      </a>
+      <button class="share-download action-share" type="button" data-share-download="${esc(x.id)}" aria-label="Bagikan" title="Bagikan">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.5-4.5M8.2 13.2l7.5 4.5"/></svg>
+      </button>
+      <button class="remove-download action-delete" type="button" data-remove-download="${esc(x.id)}" aria-label="Hapus" title="Hapus">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-9 0 1 14h10l1-14M10 11v6m4-6v6"/></svg>
+      </button>
+    </div>
+  </article>`
+}
 function setActiveNav(activeId){
   document.querySelectorAll(".bottom .nav").forEach(n=>n.classList.remove("active"));
   const el=$(activeId);
@@ -2013,6 +2098,19 @@ function renderDownloads(){
   $("grid").innerHTML=downloads.length?downloads.map(downloadCardHTML).join(""):`<div class="empty">${t("emptyDownloads")}</div>`;
   $("recommend").innerHTML="";
   document.querySelectorAll("[data-remove-download]").forEach(b=>b.onclick=()=>{downloads=downloads.filter(x=>x.id!==b.dataset.removeDownload);localStorage.setItem("dfcraft_web2_downloads",JSON.stringify(downloads));renderDownloads()});
+  document.querySelectorAll("[data-share-download]").forEach(b=>b.onclick=async()=>{
+    const item=downloads.find(x=>String(x.id)===String(b.dataset.shareDownload));
+    if(!item||!item.link){window.showDFCraftNotice("Link belum tersedia","Tautan unduhan untuk item ini belum tersedia.","⚠");return;}
+    const shareData={title:item.name||"Unduhan DFCraft",text:"Lihat Add-On ini di DFCraft:",url:item.link};
+    try{
+      if(navigator.share){await navigator.share(shareData);}
+      else if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(item.link);window.showDFCraftNotice("Link disalin","Link unduhan sudah disalin. Tempelkan ke aplikasi yang ingin digunakan.","✓");}
+      else{window.showDFCraftNotice("Bagikan link","Salin tautan ini dari browser: "+item.link,"↗");}
+    }catch(error){
+      if(error&&error.name==="AbortError")return;
+      try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(item.link);window.showDFCraftNotice("Link disalin","Link unduhan sudah disalin.","✓");}else{window.showDFCraftNotice("Gagal membagikan","Coba buka link unduhan lalu bagikan dari browser.","⚠");}}catch(e){window.showDFCraftNotice("Gagal membagikan","Coba buka link unduhan lalu bagikan dari browser.","⚠");}
+    }
+  });
 }
 document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{page="home";current=b.dataset.cat;render()});
 $("image").onchange=e=>{
