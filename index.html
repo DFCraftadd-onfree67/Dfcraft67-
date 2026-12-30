@@ -3826,3 +3826,161 @@ body.light .bottom .nav.active{background:linear-gradient(145deg,#e3efff,#f5f9ff
   .bottom .nav,.bottom .nav b{transition:none!important}
 }
 </style>
+
+
+<style id="dfcraft-home-only-avatar-and-stable-nav-fix">
+/* Avatar akun hanya terlihat pada halaman Beranda. */
+body.downloads-page .top,
+body.settings-page .top,
+body.add-page .top {
+  display: none !important;
+}
+body.downloads-page .top .account-avatar,
+body.settings-page .top .account-avatar,
+body.add-page .top .account-avatar {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+body:not(.downloads-page):not(.settings-page):not(.add-page):not(.profile-page) .top .account-avatar {
+  display: grid !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+}
+
+/* Kunci tinggi dan posisi navigasi agar tidak bergeser antar-tab. */
+.bottom {
+  position: fixed !important;
+  left: 0 !important;
+  right: 0 !important;
+  top: auto !important;
+  bottom: 0 !important;
+  height: calc(78px + env(safe-area-inset-bottom, 0px)) !important;
+  min-height: calc(78px + env(safe-area-inset-bottom, 0px)) !important;
+  max-height: calc(78px + env(safe-area-inset-bottom, 0px)) !important;
+  padding: 0 0 env(safe-area-inset-bottom, 0px) !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  align-items: stretch !important;
+  justify-content: space-around !important;
+  z-index: 9000 !important;
+}
+.bottom .nav {
+  position: relative !important;
+  align-self: stretch !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin: 5px 3px !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  flex: 1 1 25% !important;
+  min-width: 0 !important;
+  max-width: 25% !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  transform: none !important;
+}
+.bottom .nav b {
+  flex: 0 0 28px !important;
+  width: 28px !important;
+  height: 28px !important;
+  line-height: 28px !important;
+  margin: 0 !important;
+  transform: none !important;
+}
+.bottom .nav span {
+  display: block !important;
+  margin: 0 !important;
+  line-height: 1.2 !important;
+  transform: none !important;
+}
+.bottom .nav.active b {
+  transform: none !important;
+}
+.bottom .nav:active {
+  transform: scale(.98) !important;
+}
+
+@media (min-width: 900px) {
+  .bottom {
+    height: 88px !important;
+    min-height: 88px !important;
+    max-height: 88px !important;
+    padding-bottom: 0 !important;
+  }
+}
+</style>
+
+
+<style id="dfcraft-final-bottom-nav-position-lock">
+/* Kunci satu ukuran dan satu posisi navigasi pada semua tab mobile. */
+@media (max-width: 899px) {
+  html, body {
+    min-height: 100%;
+  }
+  body {
+    padding-bottom: 90px !important;
+  }
+  body .bottom {
+    position: fixed !important;
+    inset: auto 0 0 0 !important;
+    width: 100% !important;
+    height: 78px !important;
+    min-height: 78px !important;
+    max-height: 78px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    align-items: stretch !important;
+    justify-content: space-around !important;
+    overflow: visible !important;
+    z-index: 9000 !important;
+  }
+  body .bottom .nav {
+    flex: 1 1 25% !important;
+    width: 25% !important;
+    min-width: 0 !important;
+    max-width: 25% !important;
+    height: 68px !important;
+    min-height: 68px !important;
+    max-height: 68px !important;
+    margin: 5px 3px !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+    align-self: flex-start !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 4px !important;
+    transform: none !important;
+  }
+  body .bottom .nav b {
+    flex: 0 0 28px !important;
+    width: 28px !important;
+    height: 28px !important;
+    line-height: 28px !important;
+    margin: 0 !important;
+    transform: none !important;
+  }
+  body .bottom .nav span {
+    display: block !important;
+    margin: 0 !important;
+    line-height: 1.2 !important;
+    transform: none !important;
+  }
+  body .bottom .nav.active,
+  body .bottom .nav:active {
+    transform: none !important;
+  }
+  body .bottom .nav.active b {
+    transform: none !important;
+  }
+}
+</style>
