@@ -1376,6 +1376,125 @@ function initDfProfileCover(){
 })();
 </script>
 
+
+<style id="dfcraft-download-layout-final-fix">
+/* Unduhan: selalu tampil satu kartu penuh per baris seperti referensi kedua. */
+body.downloads-page #grid,
+body.downloads-page .grid#grid,
+body.downloads-page #grid.grid {
+  display: flex !important;
+  flex-direction: column !important;
+  flex-wrap: nowrap !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  gap: 14px !important;
+  padding: 0 0 24px !important;
+  box-sizing: border-box !important;
+}
+body.downloads-page #grid > .download-card.df-download-row {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  min-height: 112px !important;
+  margin: 0 !important;
+  padding: 12px !important;
+  box-sizing: border-box !important;
+  gap: 12px !important;
+  overflow: hidden !important;
+  border-radius: 18px !important;
+}
+body.downloads-page #grid > .download-card .df-download-icon {
+  width: 68px !important;
+  height: 68px !important;
+  flex: 0 0 68px !important;
+  border-radius: 13px !important;
+}
+body.downloads-page #grid > .download-card .download-body {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+}
+body.downloads-page #grid > .download-card .download-name {
+  font-size: 15px !important;
+  line-height: 1.35 !important;
+  font-weight: 750 !important;
+  color: #f4f7fb !important;
+}
+body.downloads-page #grid > .download-card .download-date {
+  margin-top: 6px !important;
+  font-size: 12px !important;
+  color: #aebbd0 !important;
+}
+body.downloads-page #grid > .download-card .df-download-size {
+  margin-top: 8px !important;
+  font-size: 12px !important;
+}
+body.downloads-page #grid > .download-card .download-actions {
+  display: flex !important;
+  flex: 0 0 auto !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin: 0 !important;
+}
+body.downloads-page #grid > .download-card .download-actions a,
+body.downloads-page #grid > .download-card .download-actions button {
+  width: 48px !important;
+  height: 48px !important;
+  flex: 0 0 48px !important;
+  border-radius: 14px !important;
+}
+body.downloads-page #grid > .download-card .download-actions svg {
+  width: 21px !important;
+  height: 21px !important;
+}
+@media (max-width: 480px) {
+  body.downloads-page #grid { gap: 12px !important; }
+  body.downloads-page #grid > .download-card.df-download-row {
+    min-height: 100px !important;
+    padding: 9px !important;
+    gap: 8px !important;
+    border-radius: 15px !important;
+  }
+  body.downloads-page #grid > .download-card .df-download-icon {
+    width: 54px !important;
+    height: 54px !important;
+    flex-basis: 54px !important;
+  }
+  body.downloads-page #grid > .download-card .download-name {
+    font-size: 13px !important;
+  }
+  body.downloads-page #grid > .download-card .download-date {
+    font-size: 10px !important;
+  }
+  body.downloads-page #grid > .download-card .df-download-size {
+    margin-top: 6px !important;
+    padding: 4px 8px !important;
+    font-size: 10px !important;
+  }
+  body.downloads-page #grid > .download-card .download-actions {
+    gap: 5px !important;
+  }
+  body.downloads-page #grid > .download-card .download-actions a,
+  body.downloads-page #grid > .download-card .download-actions button {
+    width: 38px !important;
+    height: 40px !important;
+    flex-basis: 38px !important;
+    border-radius: 11px !important;
+  }
+  body.downloads-page #grid > .download-card .download-actions svg {
+    width: 18px !important;
+    height: 18px !important;
+  }
+}
+</style>
+
 </head><body>
 
 <div id="dfcraftIntro" role="status" aria-live="polite" aria-label="Memuat DFCraft">
