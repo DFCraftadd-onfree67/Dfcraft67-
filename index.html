@@ -2046,10 +2046,16 @@ function downloadCardHTML(x){
       <div class="download-date">${esc(when)}</div>
       <span class="df-download-size">${esc(String(size))}</span>
     </div>
-    <div class="download-actions">
-      <a class="redownload" href="${esc(x.link||"#")}" target="_blank" rel="noopener" data-download-id="${esc(x.id)}" aria-label="Unduh lagi">↓</a>
-      <button class="share-download" type="button" data-share-download="${esc(x.id)}" aria-label="Bagikan">↗</button>
-      <button class="remove-download" type="button" data-remove-download="${esc(x.id)}" aria-label="Hapus">▢</button>
+    <div class="download-actions" aria-label="Aksi unduhan">
+      <a class="redownload action-download" href="${esc(x.link||"#")}" target="_blank" rel="noopener" data-download-id="${esc(x.id)}" aria-label="Unduh lagi" title="Unduh lagi">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4M5 17v3h14v-3"/></svg>
+      </a>
+      <button class="share-download action-share" type="button" data-share-download="${esc(x.id)}" aria-label="Bagikan" title="Bagikan">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.5-4.5M8.2 13.2l7.5 4.5"/></svg>
+      </button>
+      <button class="remove-download action-delete" type="button" data-remove-download="${esc(x.id)}" aria-label="Hapus" title="Hapus">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-9 0 1 14h10l1-14M10 11v6m4-6v6"/></svg>
+      </button>
     </div>
   </article>`
 }
@@ -3861,21 +3867,24 @@ body.light #dfcraftCustomAlert .dfca-card{background:linear-gradient(145deg,#fff
 
 
 <style id="dfcraft-download-list-layout">
-/* Tampilan daftar Unduhan mengikuti referensi: ikon kiri, info tengah, aksi kanan. */
+/* Baris unduhan DFCraft: tombol aksi modern, jelas, dan nyaman disentuh. */
 body.downloads-page #grid{display:flex!important;flex-direction:column!important;gap:14px!important;padding-bottom:16px}
-body.downloads-page .download-card.df-download-row{display:flex;align-items:center;gap:12px;min-height:112px;padding:12px;background:#292b2e;border:2px solid #3a3d40;border-radius:3px;box-shadow:0 3px 0 rgba(0,0,0,.28);overflow:hidden}
-body.downloads-page .df-download-icon{width:72px;height:72px;flex:0 0 72px;display:grid;place-items:center;background:#17191c;border:3px solid #111417;overflow:hidden;color:#a9b6d1;font-size:42px}
+body.downloads-page .download-card.df-download-row{display:flex;align-items:center;gap:12px;min-height:112px;padding:12px;background:linear-gradient(145deg,#202a38,#151e2b);border:1px solid rgba(148,177,216,.22);border-radius:16px;box-shadow:0 7px 20px rgba(0,0,0,.2);overflow:hidden}
+body.downloads-page .df-download-icon{width:68px;height:68px;flex:0 0 68px;display:grid;place-items:center;background:#101722;border:1px solid rgba(255,255,255,.12);border-radius:12px;overflow:hidden;color:#a9b6d1;font-size:38px}
 body.downloads-page .df-download-icon .download-media{width:100%;height:100%;aspect-ratio:1;object-fit:cover}
 body.downloads-page .download-body{min-width:0;flex:1;padding:0;overflow:hidden}
-body.downloads-page .download-name{font-size:16px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-body.downloads-page .download-date{font-size:11px;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-body.downloads-page .df-download-size{display:inline-block;margin-top:7px;padding:5px 10px;background:#62c34b;color:#10220c;font-weight:700;font-size:12px;min-width:62px;text-align:center}
-body.downloads-page .download-actions{display:flex;flex:0 0 auto;gap:7px;margin:0;align-items:center}
-body.downloads-page .download-actions a,body.downloads-page .download-actions button{width:48px;height:48px;flex:0 0 48px;padding:0;border:3px solid #151719;border-radius:2px;background:#45494d;color:#fff;font-size:25px;line-height:1;display:grid;place-items:center;box-shadow:inset 0 0 0 1px #65696d}
-body.downloads-page .download-actions .redownload{color:#65d451}
-body.downloads-page .download-actions .share-download{color:#f4f6f8}
-body.downloads-page .download-actions .remove-download{color:#e14b50}
-@media(max-width:390px){body.downloads-page .download-card.df-download-row{gap:8px;padding:9px}body.downloads-page .df-download-icon{width:58px;height:58px;flex-basis:58px}body.downloads-page .download-actions{gap:4px}body.downloads-page .download-actions a,body.downloads-page .download-actions button{width:39px;height:42px;flex-basis:39px;font-size:21px}body.downloads-page .download-name{font-size:14px}}
+body.downloads-page .download-name{font-size:15px;line-height:1.35;font-weight:750;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;color:#f4f7fb}
+body.downloads-page .download-date{font-size:11px;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#aebbd0}
+body.downloads-page .df-download-size{display:inline-flex;align-items:center;gap:5px;margin-top:7px;padding:5px 10px;background:rgba(91,205,112,.16);border:1px solid rgba(91,205,112,.28);border-radius:7px;color:#8ce69b;font-weight:700;font-size:11px;min-width:58px;text-align:center}
+body.downloads-page .download-actions{display:flex;flex:0 0 auto;gap:8px;margin:0;align-items:center}
+body.downloads-page .download-actions a,body.downloads-page .download-actions button{appearance:none;-webkit-appearance:none;width:42px;height:42px;flex:0 0 42px;padding:0;border:1px solid rgba(255,255,255,.12);border-radius:13px;background:#253246;color:#e9f1fc;line-height:1;display:grid;place-items:center;box-shadow:0 3px 8px rgba(0,0,0,.18);transition:transform .16s ease,filter .16s ease,border-color .16s ease;cursor:pointer;text-decoration:none}
+body.downloads-page .download-actions a:active,body.downloads-page .download-actions button:active{transform:scale(.92);filter:brightness(1.15)}
+body.downloads-page .download-actions svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+body.downloads-page .download-actions .action-download{background:linear-gradient(145deg,#173d34,#1c5945);color:#79e7a2;border-color:rgba(91,220,151,.28)}
+body.downloads-page .download-actions .action-share{background:linear-gradient(145deg,#173b62,#24558b);color:#91c8ff;border-color:rgba(107,177,255,.3)}
+body.downloads-page .download-actions .action-delete{background:linear-gradient(145deg,#51252f,#71303a);color:#ff9aa2;border-color:rgba(255,122,139,.28)}
+@media(hover:hover){body.downloads-page .download-actions a:hover,body.downloads-page .download-actions button:hover{transform:translateY(-2px);filter:brightness(1.16)}}
+@media(max-width:390px){body.downloads-page .download-card.df-download-row{gap:8px;padding:9px;border-radius:13px}body.downloads-page .df-download-icon{width:56px;height:56px;flex-basis:56px}body.downloads-page .download-actions{gap:5px}body.downloads-page .download-actions a,body.downloads-page .download-actions button{width:36px;height:38px;flex-basis:36px;border-radius:11px}body.downloads-page .download-actions svg{width:18px;height:18px}body.downloads-page .download-name{font-size:13px}body.downloads-page .download-date{font-size:10px}}
 </style>
 
 </body></html>
