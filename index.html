@@ -194,8 +194,6 @@ const APPWRITE_ADDON_STATS_TABLE_ID = "6b1335d00214705b3c2"; // Table: addon_sta
 const APPWRITE_REACTIONS_TABLE_ID = "6ac73dea0010f4fcc80d";
 const APPWRITE_BUCKET_ID = "6abc7be5001e2f4484e2";
 const APPWRITE_FUNCTION_ID = "6abf4d4e00211376fa26"; // Pemeriksa Konten DFCraft
-const APPWRITE_STREAK_FUNCTION_ID = "6ac8b6d902c08fb86603"; // Function lama Push, dialihkan khusus Daily Streak
-const APPWRITE_STREAK_TABLE_ID = "6b2e65ba00198f6060c7";
 
 const appwriteClient = new Appwrite.Client()
   .setEndpoint(APPWRITE_ENDPOINT)
@@ -227,38 +225,6 @@ async function appwriteJsonRequest(path, options={}) {
     throw err;
   }
   return data;
-}
-
-// Daily Streak tersimpan di Appwrite dan mengikuti akun yang sedang login.
-async function dfCallPersistentStreak(action){
-  if(!currentAppwriteUser) throw new Error("Silakan masuk ke akun DFCraft.");
-  const execUrl=APPWRITE_ENDPOINT+"/functions/"+encodeURIComponent(APPWRITE_STREAK_FUNCTION_ID)+"/executions";
-  const response=await fetch(execUrl,{
-    method:"POST",credentials:"include",
-    headers:{"Content-Type":"application/json","Accept":"application/json","X-Appwrite-Project":APPWRITE_PROJECT_ID,"X-Appwrite-Response-Format":"2.3.0"},
-    body:JSON.stringify({body:JSON.stringify({action}),async:false,path:"/",method:"POST",headers:{"Content-Type":"application/json"}})
-  });
-  let execution=null;try{execution=await response.json();}catch(_){}
-  if(!response.ok) throw new Error(execution?.message||("Function HTTP "+response.status));
-  let result=execution?.responseBody;
-  if(typeof result==="string"){try{result=JSON.parse(result);}catch(_){}}
-  if(!result||result.ok!==true) throw new Error(result?.error||"Respons Daily Streak tidak valid.");
-  return result;
-}
-async function dfLoadPersistentStreak(){
-  try{
-    const result=await dfCallPersistentStreak("get");
-    const countEl=$("profileStreakCount"),stateEl=$("profileStreakState");
-    if(!countEl||!stateEl)return;
-    const value=Math.min(1000000000,Math.max(0,Number(result.streak_count)||0));
-    countEl.textContent=new Intl.NumberFormat("id-ID").format(value);
-    const card=countEl.closest(".df-streak-card");
-    if(card){
-      card.classList.remove("df-streak-tier-zero","df-streak-tier-orange","df-streak-tier-purple","df-streak-tier-blue","df-streak-tier-rainbow");
-      card.classList.add("df-streak-tier-"+(value>=1000000000?"rainbow":value>=1000?"blue":value>=500?"purple":value>0?"orange":"zero"));
-    }
-    stateEl.textContent=result.tanggal_unggah_terakhir?"Data streak tersimpan di akun Appwrite.":"Mulai streak kamu dengan mengunggah konten hari ini!";
-  }catch(error){console.warn("[DFCraft] Daily Streak Appwrite belum dapat dimuat:",error);}
 }
 
 async function checkAppwriteTable() {
@@ -1045,7 +1011,7 @@ body.profile-page .df-profile-tag:before{content:"✎ ";color:#ff3154}
 
 /* ===== DFCraft Daily Upload Streak ===== */
 .df-streak-card{display:flex;align-items:center;gap:14px;margin-top:13px;padding:15px 16px;border:1px solid #7a3d20;border-radius:17px;background:linear-gradient(110deg,#28170f,#402014 55%,#21130f);box-shadow:0 8px 24px #0003}
-.df-streak-flame{cursor:pointer;appearance:none;-webkit-appearance:none;padding:0;color:inherit;position:relative;isolation:isolate;overflow:visible;flex:0 0 54px;width:54px;height:54px;display:grid;place-items:center;border-radius:17px;background:linear-gradient(145deg,#ff9b3528,#ff4c1020);border:1px solid #ff9b4560;font-size:32px;box-shadow:0 0 0 0 #ff792044;animation:dfStreakBoxPulse 4.8s ease-in-out infinite}
+.df-streak-flame{position:relative;isolation:isolate;overflow:visible;flex:0 0 54px;width:54px;height:54px;display:grid;place-items:center;border-radius:17px;background:linear-gradient(145deg,#ff9b3528,#ff4c1020);border:1px solid #ff9b4560;font-size:32px;box-shadow:0 0 0 0 #ff792044;animation:dfStreakBoxPulse 4.8s ease-in-out infinite}
 .df-streak-fire{display:inline-block;transform-origin:50% 88%;filter:drop-shadow(0 0 5px #ff8a25aa);animation:dfStreakFlameDance 3.6s ease-in-out infinite;will-change:transform,filter}
 .df-streak-flame:before,.df-streak-flame:after{content:"";position:absolute;z-index:-1;left:50%;bottom:9px;width:5px;height:5px;border-radius:50%;background:#ffd16b;opacity:0;pointer-events:none;animation:dfStreakSpark 3.8s ease-out infinite}
 .df-streak-flame:after{left:68%;bottom:14px;width:4px;height:4px;animation-delay:1.9s}
@@ -1053,19 +1019,18 @@ body.profile-page .df-profile-tag:before{content:"✎ ";color:#ff3154}
 @keyframes dfStreakBoxPulse{0%,100%{box-shadow:0 0 0 0 #ff792000,0 0 10px #ff792010}50%{box-shadow:0 0 0 3px #ff79200b,0 0 17px #ff79202b}}
 @keyframes dfStreakSpark{0%{transform:translate(-1px,3px) scale(.35);opacity:0}18%{opacity:.65}70%{opacity:.4}100%{transform:translate(-5px,-19px) scale(.1);opacity:0}}
 @media(prefers-reduced-motion:reduce){.df-streak-flame,.df-streak-fire,.df-streak-flame:before,.df-streak-flame:after{animation:none!important}}
-/* Warna abu-abu hanya diterapkan pada ikon api saat streak 0.
-   Latar kartu dan kotak ikon tetap memakai warna desain normal. */
-.df-streak-tier-zero .df-streak-fire{
-  animation:dfStreakFlameDanceGray 3.6s ease-in-out infinite;
-  filter:grayscale(1) brightness(1.15) drop-shadow(0 0 5px #aeb5bf88);
+/* Warna api berubah mengikuti jumlah hari streak */
+.df-streak-card.df-streak-tier-zero{
+  background:linear-gradient(110deg,#20242b,#343a43 55%,#1d2229);
+  border-color:#737b86;
 }
-.df-streak-tier-zero .df-streak-flame:before,
-.df-streak-tier-zero .df-streak-flame:after{display:none}
-@keyframes dfStreakFlameDanceGray{
-  0%,100%{transform:translate3d(0,1px,0) rotate(-2deg) scale(.98,1.02)}
-  25%{transform:translate3d(1px,-1px,0) rotate(2deg) scale(1.015,.99)}
-  50%{transform:translate3d(-1px,-2px,0) rotate(-1deg) scale(.99,1.045)}
-  75%{transform:translate3d(0,0,0) rotate(1.5deg) scale(1.01,1)}
+.df-streak-tier-zero .df-streak-flame{
+  background:linear-gradient(145deg,#aeb5bf30,#747d8b20);
+  border-color:#929ba866;
+  box-shadow:0 0 12px #aeb5bf20;
+}
+.df-streak-tier-zero .df-streak-fire{
+  filter:grayscale(1) brightness(1.15) drop-shadow(0 0 5px #aeb5bf88);
 }
 .df-streak-card.df-streak-tier-orange{
   background:linear-gradient(110deg,#28170f,#402014 55%,#21130f);
@@ -1227,7 +1192,6 @@ document.addEventListener('click',function(e){
 /* Saat Edit Profil dibuka, sembunyikan seluruh header dan statistik profil utama. */
 body.profile-page.df-profile-edit-mode .df-profile-banner,
 body.profile-page.df-profile-edit-mode .df-profile-stats,
-body.profile-page.df-profile-edit-mode .df-streak-card,
 body.profile-page.df-profile-edit-mode .df-profile-heading,
 body.profile-page.df-profile-edit-mode .df-profile-section-title,
 body.profile-page.df-profile-edit-mode .df-profile-details {
@@ -2030,35 +1994,12 @@ function bindDownloadLinks(){
     const item=items.find(x=>String(x.id)===String(id));
     if(!item)return;
     downloads=downloads.filter(x=>String(x.id)!==String(id));
-    downloads.unshift({id:item.id,name:item.name,image:item.image,mediaType:item.mediaType||"image",link:item.link,cat:item.cat,size:item.size||item.fileSize||item.file_size||"Add-On",downloadedAt:new Date().toISOString()});
+    downloads.unshift({id:item.id,name:item.name,image:item.image,mediaType:item.mediaType||"image",link:item.link,cat:item.cat,downloadedAt:new Date().toISOString()});
     localStorage.setItem("dfcraft_web2_downloads",JSON.stringify(downloads));
     dfRecordGlobalDownload(item);
   });
 }
-function downloadCardHTML(x){
-  let date=new Date(x.downloadedAt);
-  let when=isNaN(date)?"":date.toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"});
-  const size=x.size||x.fileSize||x.file_size||"Add-On";
-  return `<article class="download-card df-download-row">
-    <div class="df-download-icon">${x.image?mediaHTML(x,"download-media"):"<span aria-hidden=\"true\">▧</span>"}</div>
-    <div class="download-body">
-      <div class="download-name">${esc(x.name||"File DFCraft")}</div>
-      <div class="download-date">${esc(when)}</div>
-      <span class="df-download-size">${esc(String(size))}</span>
-    </div>
-    <div class="download-actions" aria-label="Aksi unduhan">
-      <a class="redownload action-download" href="${esc(x.link||"#")}" target="_blank" rel="noopener" data-download-id="${esc(x.id)}" aria-label="Unduh lagi" title="Unduh lagi">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4M5 17v3h14v-3"/></svg>
-      </a>
-      <button class="share-download action-share" type="button" data-share-download="${esc(x.id)}" aria-label="Bagikan" title="Bagikan">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.5-4.5M8.2 13.2l7.5 4.5"/></svg>
-      </button>
-      <button class="remove-download action-delete" type="button" data-remove-download="${esc(x.id)}" aria-label="Hapus" title="Hapus">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-9 0 1 14h10l1-14M10 11v6m4-6v6"/></svg>
-      </button>
-    </div>
-  </article>`
-}
+function downloadCardHTML(x){let date=new Date(x.downloadedAt);let when=isNaN(date)?"":date.toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"});return `<article class="download-card">${mediaHTML(x,"download-media")}<div class="download-body"><div class="download-name">${esc(x.name)}</div><div class="download-date">${t("downloaded")}: ${esc(when)}</div><div class="download-actions"><a class="redownload" href="${esc(x.link)}" target="_blank" rel="noopener" data-download-id="${esc(x.id)}">${t("downloadAgain")}</a><button class="remove-download" data-remove-download="${esc(x.id)}">${t("deleteHistory")}</button></div></div></article>`}
 function setActiveNav(activeId){
   document.querySelectorAll(".bottom .nav").forEach(n=>n.classList.remove("active"));
   const el=$(activeId);
@@ -2072,19 +2013,6 @@ function renderDownloads(){
   $("grid").innerHTML=downloads.length?downloads.map(downloadCardHTML).join(""):`<div class="empty">${t("emptyDownloads")}</div>`;
   $("recommend").innerHTML="";
   document.querySelectorAll("[data-remove-download]").forEach(b=>b.onclick=()=>{downloads=downloads.filter(x=>x.id!==b.dataset.removeDownload);localStorage.setItem("dfcraft_web2_downloads",JSON.stringify(downloads));renderDownloads()});
-  document.querySelectorAll("[data-share-download]").forEach(b=>b.onclick=async()=>{
-    const item=downloads.find(x=>String(x.id)===String(b.dataset.shareDownload));
-    if(!item||!item.link){window.showDFCraftNotice("Link belum tersedia","Tautan unduhan untuk item ini belum tersedia.","⚠");return;}
-    const shareData={title:item.name||"Unduhan DFCraft",text:"Lihat Add-On ini di DFCraft:",url:item.link};
-    try{
-      if(navigator.share){await navigator.share(shareData);}
-      else if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(item.link);window.showDFCraftNotice("Link disalin","Link unduhan sudah disalin. Tempelkan ke aplikasi yang ingin digunakan.","✓");}
-      else{window.showDFCraftNotice("Bagikan link","Salin tautan ini dari browser: "+item.link,"↗");}
-    }catch(error){
-      if(error&&error.name==="AbortError")return;
-      try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(item.link);window.showDFCraftNotice("Link disalin","Link unduhan sudah disalin.","✓");}else{window.showDFCraftNotice("Gagal membagikan","Coba buka link unduhan lalu bagikan dari browser.","⚠");}}catch(e){window.showDFCraftNotice("Gagal membagikan","Coba buka link unduhan lalu bagikan dari browser.","⚠");}
-    }
-  });
 }
 document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{page="home";current=b.dataset.cat;render()});
 $("image").onchange=e=>{
@@ -2692,11 +2620,6 @@ $("save").onclick=async()=>{
       })
     });
     const creatorName=((currentAppwriteUser.prefs||{}).username || currentAppwriteUser.name || "DFCraft");
-    const streakEligible=["Add-Ons","Worlds","Texture Packs","Skin","Minecraft APK"].includes(cat);
-    if(streakEligible){
-      try{await dfCallPersistentStreak("record-upload");}
-      catch(streakError){console.warn("[DFCraft] Unggahan berhasil, tetapi Daily Streak belum tersimpan:",streakError);}
-    }
     const mediaType=(selectedImageFile.type||"").startsWith("video/")?"video":"image";
     items.unshift({id:row.$id,name,image:imageUrl,mediaType,link,cat,owner:currentAppwriteUser.$id,ownerName:creatorName,fileId:imageId,createdAt:row.$createdAt||new Date().toISOString()});
     ["name","link"].forEach(id=>$(id).value="");if($("linkValidationStatus"))$("linkValidationStatus").textContent="";$("image").value="";selectedImageFile=null;$("imagePreview").textContent="Belum ada media dipilih";$("modal").style.display="none";page="home";render();if(typeof window.DFCraftRefreshProfileStats==="function")window.DFCraftRefreshProfileStats();
@@ -2929,7 +2852,7 @@ window.dfInitialDataReady = loadRemoteAddons();
         <div class="df-profile-stat"><span class="df-profile-stat-icon" aria-hidden="true">♥</span><strong id="profileStatLikes">0</strong><span>Total Like</span></div>
       </div>
       <section class="df-streak-card" aria-label="Streak unggah harian">
-        <button type="button" class="df-streak-flame" id="dfStreakToggle" aria-label="Tampilkan ikon Daily Streak di menu utama" aria-expanded="false"><span class="df-streak-fire">🔥</span></button>
+        <div class="df-streak-flame" aria-hidden="true"><span class="df-streak-fire">🔥</span></div>
         <div class="df-streak-info">
           <div class="df-streak-title">DFCRAFT DAILY STREAK</div>
           <div class="df-streak-count"><span id="profileStreakCount">0</span> hari</div>
@@ -3097,8 +3020,6 @@ window.dfInitialDataReady = loadRemoteAddons();
     const owned=Array.isArray(items)?items.filter(isAddonOwner):[];
     if(addOnEl)addOnEl.textContent=String(owned.length);
     dfRefreshUploadStreak(owned);
-    // Nilai permanen Appwrite menjadi sumber utama; perhitungan lokal hanya fallback tampilan.
-    dfLoadPersistentStreak();
 
     // Jumlah unduhan global dihitung dari tabel download_logs untuk semua Add-On milik akun ini.
     if(downloadsEl)downloadsEl.textContent='…';
@@ -3738,155 +3659,6 @@ window.dfInitialDataReady = loadRemoteAddons();
 }
 </style>
 
-
-<style>
-/* Ikon Daily Streak kecil yang bisa dipindah di atas menu utama. */
-#dfFloatingStreak{
-  position:fixed!important;z-index:99990!important;left:auto;top:auto;right:16px;bottom:104px;
-  width:42px;height:42px;min-width:42px;min-height:42px;padding:0;margin:0;
-  display:none;align-items:center;justify-content:center;border-radius:50%;
-  border:1px solid #61738b;background:linear-gradient(145deg,#17263b,#0b1423);
-  box-shadow:0 5px 18px #0008;cursor:grab;touch-action:none;user-select:none;
-  -webkit-user-select:none;-webkit-tap-highlight-color:transparent;font-size:25px;
-}
-#dfFloatingStreak.is-visible{display:flex}
-#dfFloatingStreak:active{cursor:grabbing}
-#dfFloatingStreak .df-streak-fire{font-size:25px;pointer-events:none}
-#dfFloatingStreak.df-streak-tier-zero .df-streak-fire{filter:grayscale(1) brightness(1.15) drop-shadow(0 0 4px #aeb5bf88)}
-#dfFloatingStreak.df-streak-tier-orange .df-streak-fire{filter:drop-shadow(0 0 5px #ff8a25aa)}
-#dfFloatingStreak.df-streak-tier-purple .df-streak-fire{filter:hue-rotate(245deg) saturate(1.55) drop-shadow(0 0 6px #c05bffcc)}
-#dfFloatingStreak.df-streak-tier-blue .df-streak-fire{filter:hue-rotate(175deg) saturate(1.65) drop-shadow(0 0 6px #38aaffcc)}
-#dfFloatingStreak.df-streak-tier-rainbow .df-streak-fire{filter:drop-shadow(0 0 7px #fff9);animation:dfStreakRainbowHue 7s linear infinite}
-</style>
-<script>
-(function(){
-  function initFloatingStreak(){
-    const source=document.getElementById('dfStreakToggle');
-    if(!source||document.getElementById('dfFloatingStreak'))return;
-    const floating=document.createElement('button');
-    floating.type='button';floating.id='dfFloatingStreak';
-    floating.setAttribute('aria-label','Sembunyikan ikon Daily Streak');
-    floating.innerHTML='<span class="df-streak-fire">🔥</span>';
-    document.body.appendChild(floating);
-    let startX=0,startY=0,originX=0,originY=0,moved=false,dragging=false;
-    function syncTier(){
-      const card=source.closest('.df-streak-card');
-      if(!card)return;
-      floating.classList.remove('df-streak-tier-zero','df-streak-tier-orange','df-streak-tier-purple','df-streak-tier-blue','df-streak-tier-rainbow');
-      for(const tier of ['zero','orange','purple','blue','rainbow']){
-        if(card.classList.contains('df-streak-tier-'+tier)){floating.classList.add('df-streak-tier-'+tier);break;}
-      }
-    }
-    source.addEventListener('click',function(){
-      syncTier();
-      const visible=floating.classList.toggle('is-visible');
-      source.setAttribute('aria-expanded',String(visible));
-      if(visible){floating.style.left='auto';floating.style.top='auto';floating.style.right='16px';floating.style.bottom='104px';}
-    });
-    floating.addEventListener('pointerdown',function(e){
-      if(e.button!==undefined&&e.button!==0)return;
-      dragging=true;moved=false;startX=e.clientX;startY=e.clientY;
-      const r=floating.getBoundingClientRect();originX=r.left;originY=r.top;
-      floating.setPointerCapture(e.pointerId);e.preventDefault();
-    });
-    floating.addEventListener('pointermove',function(e){
-      if(!dragging)return;
-      const dx=e.clientX-startX,dy=e.clientY-startY;
-      if(Math.abs(dx)+Math.abs(dy)>5)moved=true;
-      if(!moved)return;
-      const x=Math.max(0,Math.min(window.innerWidth-floating.offsetWidth,originX+dx));
-      const y=Math.max(0,Math.min(window.innerHeight-floating.offsetHeight,originY+dy));
-      floating.style.left=x+'px';floating.style.top=y+'px';floating.style.right='auto';floating.style.bottom='auto';
-    });
-    function finishDrag(){
-      if(!dragging)return;dragging=false;
-      if(!moved){floating.classList.remove('is-visible');source.setAttribute('aria-expanded','false');}
-    }
-    floating.addEventListener('pointerup',finishDrag);
-    floating.addEventListener('pointercancel',function(){dragging=false;});
-    floating.addEventListener('click',function(e){e.preventDefault();});
-  }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initFloatingStreak,{once:true});
-  else initFloatingStreak();
-})();
-</script>
-
-
-
-<!-- DFCraft custom alert: mengganti kotak alert bawaan browser dengan dialog bertema DFCraft. -->
-<style id="dfcraft-custom-alert-style">
-#dfcraftCustomAlert{position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(2,6,15,.76);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
-#dfcraftCustomAlert.dfca-open{display:flex;animation:dfcaFade .18s ease-out}
-#dfcraftCustomAlert .dfca-card{width:min(100%,390px);box-sizing:border-box;position:relative;overflow:hidden;padding:23px 21px 19px;border:1px solid rgba(80,150,255,.55);border-radius:21px;background:linear-gradient(145deg,#101c32 0%,#0a1222 58%,#17112c 100%);box-shadow:0 22px 65px rgba(0,0,0,.55),0 0 28px rgba(49,111,255,.12);color:#f5f8ff;animation:dfcaPop .22s cubic-bezier(.2,.8,.2,1)}
-#dfcraftCustomAlert .dfca-card:before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,#ff315f,#8c42ff,#20baff)}
-#dfcraftCustomAlert .dfca-top{display:flex;align-items:center;gap:13px;margin-bottom:16px}
-#dfcraftCustomAlert .dfca-icon{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(145deg,rgba(255,180,65,.2),rgba(255,65,104,.12));border:1px solid rgba(255,185,90,.35);font-size:25px;box-shadow:inset 0 0 18px rgba(255,167,64,.08)}
-#dfcraftCustomAlert .dfca-kicker{font-size:10px;letter-spacing:1.25px;font-weight:900;color:#91a9d0;margin:0 0 4px}
-#dfcraftCustomAlert .dfca-title{font-size:19px;line-height:1.25;font-weight:850;margin:0;color:#fff}
-#dfcraftCustomAlert .dfca-message{font-size:15px;line-height:1.6;color:#cbd6e8;margin:0 1px 21px;white-space:pre-wrap;overflow-wrap:anywhere}
-#dfcraftCustomAlert .dfca-ok{width:100%;min-height:47px;border:0;border-radius:13px;background:linear-gradient(105deg,#2459c8,#7540df 58%,#a52a9b);color:white;font-size:15px;font-weight:800;letter-spacing:.2px;box-shadow:0 7px 18px rgba(65,76,210,.25);cursor:pointer}
-#dfcraftCustomAlert .dfca-ok:active{transform:scale(.985)}
-@keyframes dfcaFade{from{opacity:0}to{opacity:1}}@keyframes dfcaPop{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
-body.light #dfcraftCustomAlert .dfca-card{background:linear-gradient(145deg,#fff,#edf3ff 70%,#f7efff);color:#17243a}body.light #dfcraftCustomAlert .dfca-title{color:#17243a}body.light #dfcraftCustomAlert .dfca-message{color:#53627a}
-</style>
-<div id="dfcraftCustomAlert" role="dialog" aria-modal="true" aria-labelledby="dfcaTitle" aria-describedby="dfcaMessage">
-  <div class="dfca-card">
-    <div class="dfca-top"><div class="dfca-icon" id="dfcaIcon" aria-hidden="true">ℹ️</div><div><p class="dfca-kicker">DFCRAFT • PEMBERITAHUAN</p><h2 class="dfca-title" id="dfcaTitle">Periksa kembali</h2></div></div>
-    <p class="dfca-message" id="dfcaMessage"></p>
-    <button class="dfca-ok" id="dfcaOk" type="button">Mengerti</button>
-  </div>
-</div>
-<script id="dfcraft-custom-alert-script">
-(function(){
-  const nativeAlert=window.alert.bind(window);
-  function close(){const box=document.getElementById('dfcraftCustomAlert');if(box)box.classList.remove('dfca-open');document.body.classList.remove('dfca-alert-open');}
-  window.alert=function(message){
-    const box=document.getElementById('dfcraftCustomAlert');
-    if(!box){nativeAlert(message);return;}
-    const msg=String(message==null?'':message);
-    const low=msg.toLowerCase();
-    let title='Periksa kembali',icon='ℹ️';
-    if(/isi nama|pilih gambar|belum lengkap|wajib diisi/.test(low)){title='Data belum lengkap';icon='📝';}
-    else if(/berhasil|sukses/.test(low)){title='Berhasil';icon='✅';}
-    else if(/gagal|tidak dapat|tidak bisa|error|ditolak|blokir|tidak cocok/.test(low)){title='Belum berhasil';icon='⚠️';}
-    else if(/masuk terlebih dahulu|silakan masuk/.test(low)){title='Perlu masuk akun';icon='🔐';}
-    document.getElementById('dfcaTitle').textContent=title;
-    document.getElementById('dfcaIcon').textContent=icon;
-    document.getElementById('dfcaMessage').textContent=msg;
-    box.classList.add('dfca-open');document.body.classList.add('dfca-alert-open');
-    document.getElementById('dfcaOk').focus();
-  };
-  document.addEventListener('DOMContentLoaded',function(){
-    const box=document.getElementById('dfcraftCustomAlert'),ok=document.getElementById('dfcaOk');
-    if(ok)ok.addEventListener('click',close);
-    if(box)box.addEventListener('click',e=>{if(e.target===box)close();});
-    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&box&&box.classList.contains('dfca-open'))close();});
-  });
-})();
-</script>
-
-
-<style id="dfcraft-download-list-layout">
-/* Baris unduhan DFCraft: tombol aksi modern, jelas, dan nyaman disentuh. */
-body.downloads-page #grid{display:flex!important;flex-direction:column!important;gap:14px!important;padding-bottom:16px}
-body.downloads-page .download-card.df-download-row{display:flex;align-items:center;gap:12px;min-height:112px;padding:12px;background:linear-gradient(145deg,#202a38,#151e2b);border:1px solid rgba(148,177,216,.22);border-radius:16px;box-shadow:0 7px 20px rgba(0,0,0,.2);overflow:hidden}
-body.downloads-page .df-download-icon{width:68px;height:68px;flex:0 0 68px;display:grid;place-items:center;background:#101722;border:1px solid rgba(255,255,255,.12);border-radius:12px;overflow:hidden;color:#a9b6d1;font-size:38px}
-body.downloads-page .df-download-icon .download-media{width:100%;height:100%;aspect-ratio:1;object-fit:cover}
-body.downloads-page .download-body{min-width:0;flex:1;padding:0;overflow:hidden}
-body.downloads-page .download-name{font-size:15px;line-height:1.35;font-weight:750;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;color:#f4f7fb}
-body.downloads-page .download-date{font-size:11px;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#aebbd0}
-body.downloads-page .df-download-size{display:inline-flex;align-items:center;gap:5px;margin-top:7px;padding:5px 10px;background:rgba(91,205,112,.16);border:1px solid rgba(91,205,112,.28);border-radius:7px;color:#8ce69b;font-weight:700;font-size:11px;min-width:58px;text-align:center}
-body.downloads-page .download-actions{display:flex;flex:0 0 auto;gap:8px;margin:0;align-items:center}
-body.downloads-page .download-actions a,body.downloads-page .download-actions button{appearance:none;-webkit-appearance:none;width:42px;height:42px;flex:0 0 42px;padding:0;border:1px solid rgba(255,255,255,.12);border-radius:13px;background:#253246;color:#e9f1fc;line-height:1;display:grid;place-items:center;box-shadow:0 3px 8px rgba(0,0,0,.18);transition:transform .16s ease,filter .16s ease,border-color .16s ease;cursor:pointer;text-decoration:none}
-body.downloads-page .download-actions a:active,body.downloads-page .download-actions button:active{transform:scale(.92);filter:brightness(1.15)}
-body.downloads-page .download-actions svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-body.downloads-page .download-actions .action-download{background:linear-gradient(145deg,#173d34,#1c5945);color:#79e7a2;border-color:rgba(91,220,151,.28)}
-body.downloads-page .download-actions .action-share{background:linear-gradient(145deg,#173b62,#24558b);color:#91c8ff;border-color:rgba(107,177,255,.3)}
-body.downloads-page .download-actions .action-delete{background:linear-gradient(145deg,#51252f,#71303a);color:#ff9aa2;border-color:rgba(255,122,139,.28)}
-@media(hover:hover){body.downloads-page .download-actions a:hover,body.downloads-page .download-actions button:hover{transform:translateY(-2px);filter:brightness(1.16)}}
-@media(max-width:390px){body.downloads-page .download-card.df-download-row{gap:8px;padding:9px;border-radius:13px}body.downloads-page .df-download-icon{width:56px;height:56px;flex-basis:56px}body.downloads-page .download-actions{gap:5px}body.downloads-page .download-actions a,body.downloads-page .download-actions button{width:36px;height:38px;flex-basis:36px;border-radius:11px}body.downloads-page .download-actions svg{width:18px;height:18px}body.downloads-page .download-name{font-size:13px}body.downloads-page .download-date{font-size:10px}}
-</style>
-
 </body></html>
 <style>
 .password-eye{font-size:0;position:relative}
@@ -3990,10 +3762,67 @@ body.light .df-delete-dialog{background:linear-gradient(#fff,#f6f8fc) padding-bo
 </script>
 
 
-<style id="dfcraft-account-avatar-home-only">
-  /* Logo akun bulat hanya tampil di halaman Beranda. */
-  body.downloads-page .top .account-avatar,
-  body.settings-page .top .account-avatar {
-    display: none !important;
-  }
+<style id="dfcraft-home-avatar-3d-and-nav-refresh">
+/* Ikon akun 3D beranimasi: tetap memakai foto/avatar akun yang sudah tersimpan. */
+body:not(.downloads-page):not(.settings-page):not(.add-page) .top .account-avatar{
+  position:relative!important;isolation:isolate!important;overflow:visible!important;
+  border:2px solid rgba(111,205,255,.95)!important;
+  background:linear-gradient(145deg,#162d55,#071326)!important;
+  box-shadow:0 5px 0 #07101e,0 8px 18px rgba(0,0,0,.45),0 0 0 3px rgba(23,123,255,.18),0 0 18px rgba(0,190,255,.42)!important;
+  transform:translateZ(0);animation:dfAvatarFloat 4.8s ease-in-out infinite,dfAvatarGlow 3.6s ease-in-out infinite;
+  -webkit-tap-highlight-color:transparent;
+}
+body:not(.downloads-page):not(.settings-page):not(.add-page) .top .account-avatar::before{
+  content:"";position:absolute;inset:-5px;border-radius:50%;z-index:-1;
+  border:1px solid rgba(62,193,255,.72);
+  box-shadow:0 0 12px rgba(25,155,255,.35),inset 0 0 10px rgba(34,133,255,.22);
+  animation:dfAvatarRing 7s linear infinite;pointer-events:none;
+}
+body:not(.downloads-page):not(.settings-page):not(.add-page) .top .account-avatar::after{
+  content:"";position:absolute;left:13%;top:8%;width:35%;height:18%;border-radius:50%;
+  background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0));
+  filter:blur(2px);transform:rotate(-28deg);pointer-events:none;
+}
+body:not(.downloads-page):not(.settings-page):not(.add-page) .top .account-avatar img{
+  width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;
+}
+@keyframes dfAvatarFloat{0%,100%{transform:translateY(0) rotateY(-5deg)}50%{transform:translateY(-4px) rotateY(5deg)}}
+@keyframes dfAvatarGlow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.12)}}
+@keyframes dfAvatarRing{to{transform:rotate(360deg)}}
+
+/* Navigasi bawah tetap empat tombol yang sama, dengan kedalaman dan cahaya tipis. */
+.bottom{
+  background:linear-gradient(180deg,rgba(35,45,59,.98),rgba(20,28,40,.99))!important;
+  border-top:1px solid rgba(132,171,220,.22)!important;
+  box-shadow:0 -7px 24px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.045)!important;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+}
+.bottom .nav{
+  position:relative!important;margin:5px 3px 7px!important;border-radius:14px!important;
+  transition:transform .22s ease,background .22s ease,color .22s ease,box-shadow .22s ease!important;
+  -webkit-tap-highlight-color:transparent;
+}
+.bottom .nav b{transition:transform .22s ease,filter .22s ease!important}
+.bottom .nav.active{
+  background:linear-gradient(145deg,rgba(93,151,235,.22),rgba(37,80,145,.12))!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.12),0 4px 10px rgba(0,0,0,.18)!important;
+  color:#a9caff!important;
+}
+.bottom .nav.active b{transform:translateY(-2px) scale(1.06);filter:drop-shadow(0 3px 5px rgba(89,165,255,.4))}
+.bottom .nav.active::after{
+  content:"";position:absolute;bottom:3px;left:34%;right:34%;height:2px;border-radius:3px;
+  background:linear-gradient(90deg,#58c8ff,#9b8cff);box-shadow:0 0 8px rgba(82,170,255,.55);
+}
+.bottom .nav:active{transform:translateY(2px) scale(.97)!important}
+.bottom .nav span{font-weight:650;letter-spacing:.1px}
+body.light .bottom{
+  background:linear-gradient(180deg,rgba(255,255,255,.98),rgba(232,239,249,.99))!important;
+  border-top-color:#cbd8e8!important;box-shadow:0 -6px 20px rgba(36,55,80,.12)!important;
+}
+body.light .bottom .nav.active{background:linear-gradient(145deg,#e3efff,#f5f9ff)!important;box-shadow:inset 0 1px #fff,0 3px 9px rgba(62,104,160,.12)!important;color:#315d9d!important}
+@media(prefers-reduced-motion:reduce){
+  body:not(.downloads-page):not(.settings-page):not(.add-page) .top .account-avatar,
+  body:not(.downloads-page):not(.settings-page):not(.add-page) .top .account-avatar::before{animation:none!important}
+  .bottom .nav,.bottom .nav b{transition:none!important}
+}
 </style>
