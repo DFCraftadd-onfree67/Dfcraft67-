@@ -805,6 +805,7 @@ body.downloads-page #title{margin-top:0}
   #dfcraftNotice {position:fixed;inset:0;z-index:100000;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(3,8,18,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);}
   #dfcraftNotice.show{display:flex}
   #dfcraftNotice .notice-panel{box-sizing:border-box;width:min(100%,410px);padding:25px 22px 19px;color:#f4f7fb;background:linear-gradient(160deg,#202b3a,#151d29);border:1px solid rgba(255,255,255,.13);border-radius:24px;box-shadow:0 24px 80px rgba(0,0,0,.55);animation:dfNoticeIn .2s ease-out}
+  #dfcraftNotice[data-kind="profile-video"] .notice-panel{animation:none}
   #dfcraftNotice .notice-head{display:flex;align-items:center;gap:14px;margin-bottom:17px}
   #dfcraftNotice .notice-icon{flex:0 0 52px;width:52px;height:52px;display:grid;place-items:center;border-radius:17px;font-size:26px;color:#ffd27a;background:rgba(255,184,77,.13);border:1px solid rgba(255,184,77,.25)}
   #dfcraftNotice[data-kind="paused"] .notice-icon{color:#ffca70;background:rgba(255,174,62,.13);border-color:rgba(255,174,62,.27)}
@@ -1343,7 +1344,7 @@ function initDfProfileCover(){
       probe.onloadedmetadata=async()=>{
         const duration=probe.duration;URL.revokeObjectURL(probeUrl);
         if(!Number.isFinite(duration)||duration<=0){alert('Durasi video tidak dapat dibaca.');input.value='';return;}
-        if(duration>10.05){alert('Video latar profil maksimal 10 detik. Pilih video yang durasinya 10 detik atau kurang.');input.value='';return;}
+        if(duration>10.05){window.showDFCraftNotice('Video terlalu panjang','Video latar profil maksimal 10 detik. Pilih video yang durasinya 10 detik atau kurang.','⏱','profile-video');input.value='';return;}
         try{await saveBlob(file);showBlob(file);}catch(err){alert('Media belum bisa disimpan. Coba gunakan file yang lebih kecil.');}
         input.value='';
       };
@@ -3824,7 +3825,7 @@ window.dfInitialDataReady = loadRemoteAddons();
   window.showDFCraftNotice=function(title,message,icon,kind,detail){
     const el=document.getElementById("dfcraftNotice");
     if(!el) return window.alert((title?title+"\n\n":"")+message);
-    const labels={paused:"DFCRAFT • SERVER DIJEDA",reset:"DFCRAFT • SERVER DI-RESET",connection:"DFCRAFT • GANGGUAN KONEKSI"};
+    const labels={paused:"DFCRAFT • SERVER DIJEDA",reset:"DFCRAFT • SERVER DI-RESET",connection:"DFCRAFT • GANGGUAN KONEKSI","profile-video":"DFCRAFT • PERINGATAN PROFIL"};
     el.dataset.kind=kind||"connection";
     document.getElementById("dfcraftNoticeKicker").textContent=labels[kind]||"DFCRAFT • STATUS SERVER";
     document.getElementById("dfcraftNoticeTitle").textContent=title||"Pemberitahuan DFCraft";
@@ -4057,6 +4058,7 @@ button.delete .df-delete-label{display:inline-block!important;line-height:1.2!im
 /* DFCraft custom confirmation dialog for deleting an Add-On */
 .df-delete-overlay{position:fixed!important;inset:0!important;z-index:99999!important;background:rgba(2,5,12,.78)!important;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);display:flex;align-items:center;justify-content:center;padding:22px;box-sizing:border-box}
 .df-delete-dialog{position:relative;width:min(100%,390px);overflow:hidden;box-sizing:border-box;padding:27px 22px 20px;border:1px solid transparent;border-radius:23px;background:linear-gradient(#0b1424,#0b1424) padding-box,linear-gradient(125deg,#ff174f,#783cff,#16a8ff) border-box;color:#f5f7ff;box-shadow:0 22px 70px #000b;text-align:center;animation:dfDeletePop .2s ease-out}
+.df-success-dialog{animation:none!important}
 .df-delete-glow{position:absolute;inset:-70px auto auto 50%;width:230px;height:150px;transform:translateX(-50%);background:radial-gradient(ellipse,rgba(255,35,83,.2),rgba(37,120,255,.1) 48%,transparent 72%);pointer-events:none}
 .df-delete-symbol{position:relative;width:64px;height:64px;margin:0 auto 13px;border-radius:20px;display:grid;place-items:center;color:#ff526d;background:linear-gradient(145deg,rgba(255,35,83,.19),rgba(30,120,255,.14));border:1px solid rgba(255,75,115,.45);box-shadow:0 0 25px rgba(255,35,83,.12)}
 .df-delete-symbol svg{width:32px;height:32px}.df-delete-kicker{position:relative;font-size:10px;letter-spacing:2.2px;font-weight:800;color:#91b8ff;margin-bottom:7px}
