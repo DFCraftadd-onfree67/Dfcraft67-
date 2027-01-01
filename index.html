@@ -3069,7 +3069,7 @@ window.dfInitialDataReady = loadRemoteAddons();
         <div class="df-profile-stat"><span class="df-profile-stat-icon" aria-hidden="true">♥</span><strong id="profileStatLikes">0</strong><span>Total Like</span></div>
       </div>
       <section class="df-streak-card" aria-label="Streak unggah harian">
-        <div class="df-streak-flame" aria-hidden="true"><span class="df-streak-fire">🔥</span></div>
+        <button type="button" class="df-streak-flame" id="dfProfileStreakToggle" aria-label="Tampilkan atau sembunyikan api kecil di Beranda" aria-pressed="false"><span class="df-streak-fire">🔥</span></button>
         <div class="df-streak-info">
           <div class="df-streak-title">DFCRAFT DAILY STREAK</div>
           <div class="df-streak-count"><span id="profileStreakCount">0</span> hari</div>
@@ -3875,6 +3875,85 @@ window.dfInitialDataReady = loadRemoteAddons();
   }
 }
 </style>
+
+
+<style id="dfcraft-streak-edit-and-home-fire-fix">
+/* Kartu streak hanya ada di halaman profil utama, bukan di layar Edit Profil. */
+body.profile-page.df-profile-edit-mode .df-streak-card{
+  display:none!important;
+}
+/* Tombol api pada kartu streak tetap mengikuti desain kartu yang sudah ada. */
+button.df-streak-flame{
+  appearance:none;-webkit-appearance:none;padding:0;margin:0;
+  color:inherit;cursor:pointer;outline-offset:4px;
+  -webkit-tap-highlight-color:transparent;
+}
+button.df-streak-flame:active{transform:scale(.94)}
+/* Api kecil hanya tampil di Beranda setelah api pada profil diaktifkan. */
+#dfHomeMiniFire{
+  position:fixed;top:92px;right:18px;z-index:8500;
+  width:48px;height:48px;border:1px solid rgba(255,174,82,.55);
+  border-radius:16px;display:none;place-items:center;
+  color:#fff;font-size:27px;line-height:1;
+  background:linear-gradient(145deg,#392014,#171c25 72%);
+  box-shadow:0 5px 0 #0b1017,0 8px 18px #0008,0 0 16px #ff7b2438,inset 0 1px #ffffff30;
+  cursor:pointer;transform:translateZ(0);
+  -webkit-tap-highlight-color:transparent;
+}
+#dfHomeMiniFire.show{display:grid;animation:dfHomeFireAppear .28s ease-out both}
+#dfHomeMiniFire span{display:block;filter:drop-shadow(0 0 7px #ff9a35);animation:dfHomeFireWave 3.4s ease-in-out infinite}
+@keyframes dfHomeFireAppear{from{opacity:0;transform:translateY(-8px) scale(.78)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes dfHomeFireWave{0%,100%{transform:rotate(-5deg) scale(.96,1.03)}25%{transform:rotate(4deg) scale(1.03,.98)}50%{transform:rotate(-2deg) scale(.98,1.05)}75%{transform:rotate(3deg) scale(1.02,.99)}}
+body.downloads-page #dfHomeMiniFire,
+body.settings-page #dfHomeMiniFire,
+body.add-page #dfHomeMiniFire,
+body.profile-page #dfHomeMiniFire{display:none!important}
+@media(prefers-reduced-motion:reduce){#dfHomeMiniFire,#dfHomeMiniFire span{animation:none!important}}
+</style>
+<button type="button" id="dfHomeMiniFire" aria-label="Sembunyikan api kecil dari Beranda" title="Ketuk untuk menyembunyikan api kecil"><span>🔥</span></button>
+<script id="dfcraft-streak-home-fire-script">
+(function(){
+  const STORAGE_KEY="dfcraft_home_mini_fire_visible_v1";
+  function isHome(){
+    return !document.body.classList.contains("downloads-page") &&
+      !document.body.classList.contains("settings-page") &&
+      !document.body.classList.contains("add-page") &&
+      !document.body.classList.contains("profile-page");
+  }
+  function getVisible(){
+    try{return localStorage.getItem(STORAGE_KEY)==="1";}catch(_){return false;}
+  }
+  function setVisible(value){
+    try{localStorage.setItem(STORAGE_KEY,value?"1":"0");}catch(_){}
+    sync();
+  }
+  function sync(){
+    const mini=document.getElementById("dfHomeMiniFire");
+    const toggle=document.getElementById("dfProfileStreakToggle");
+    if(!mini)return;
+    const visible=getVisible();
+    mini.classList.toggle("show",visible&&isHome());
+    mini.setAttribute("aria-hidden",String(!(visible&&isHome())));
+    mini.tabIndex=visible&&isHome()?0:-1;
+    mini.style.pointerEvents=visible&&isHome()?"auto":"none";
+    if(toggle)toggle.setAttribute("aria-pressed",String(visible));
+  }
+  document.addEventListener("click",function(event){
+    const profileToggle=event.target.closest&&event.target.closest("#dfProfileStreakToggle");
+    if(profileToggle){setVisible(!getVisible());return;}
+    const mini=event.target.closest&&event.target.closest("#dfHomeMiniFire");
+    if(mini){setVisible(false);return;}
+    if(event.target.closest&&event.target.closest(".bottom .nav")){
+      window.setTimeout(sync,0);
+    }
+  });
+  document.addEventListener("DOMContentLoaded",sync);
+  if(document.readyState!=="loading")sync();
+  window.addEventListener("pageshow",sync);
+  const observer=new MutationObserver(sync);
+  observer.observe(document.body,{attributes:true,attributeFilter:["class"]});
+})();
+</script>
 
 </body></html>
 <style>
