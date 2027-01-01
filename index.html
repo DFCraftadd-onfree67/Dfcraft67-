@@ -2116,7 +2116,7 @@ async function deleteRemoteAddon(item){
     downloads=downloads.filter(x=>x.id!==item.id);
     localStorage.setItem("dfcraft_web2_downloads",JSON.stringify(downloads));
     render();
-    alert("✅ Add-On berhasil dihapus.");
+    showDeleteSuccess(item);
   } catch(e) {
     console.error("[DFCraft] Delete gagal:",e);
     const msg=(e && e.message)?e.message:String(e);
@@ -2126,6 +2126,43 @@ async function deleteRemoteAddon(item){
       alert("❌ Add-On gagal dihapus.\n\n"+msg);
     }
   }
+}
+
+function showDeleteSuccess(item){
+  const category=getDeleteCategoryLabel(item);
+  let modal=document.getElementById("dfDeleteSuccess");
+  if(!modal){
+    modal=document.createElement("div");
+    modal.id="dfDeleteSuccess";
+    modal.className="df-delete-overlay";
+    modal.style.display="none";
+    modal.setAttribute("aria-hidden","true");
+    modal.innerHTML=`<section class="df-delete-dialog df-success-dialog" role="dialog" aria-modal="true" aria-labelledby="dfDeleteSuccessTitle">
+      <div class="df-delete-glow"></div>
+      <div class="df-delete-symbol" aria-hidden="true" style="color:#72e6a1;border-color:rgba(80,220,150,.48);background:linear-gradient(145deg,rgba(50,210,130,.2),rgba(30,120,255,.12));box-shadow:0 0 25px rgba(50,210,130,.14)">
+        <svg viewBox="0 0 24 24" fill="none"><path d="m5 12.5 4.5 4.5L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="df-delete-kicker">DFCRAFT • BERHASIL</div>
+      <h2 id="dfDeleteSuccessTitle">Berhasil dihapus</h2>
+      <p class="df-delete-question" data-success-message></p>
+      <div class="df-delete-actions"><button type="button" data-success-ok style="flex:1;background:linear-gradient(110deg,#168b61,#25b879);color:#fff;box-shadow:0 6px 18px rgba(25,180,115,.2)">Mengerti</button></div>
+    </section>`;
+    document.body.appendChild(modal);
+  }
+  modal.querySelector("[data-success-message]").textContent=`${category} “${item.name||"Konten ini"}” berhasil dihapus dari DFCraft.`;
+  modal.style.display="flex";
+  modal.setAttribute("aria-hidden","false");
+  document.body.classList.add("df-delete-modal-open");
+  const close=()=>{
+    modal.style.display="none";
+    modal.setAttribute("aria-hidden","true");
+    document.body.classList.remove("df-delete-modal-open");
+    document.removeEventListener("keydown",onKey);
+  };
+  const onKey=e=>{if(e.key==="Escape")close()};
+  modal.querySelector("[data-success-ok]").onclick=close;
+  modal.onclick=e=>{if(e.target===modal)close()};
+  document.addEventListener("keydown",onKey);
 }
 function getDeleteCategoryLabel(item){
   const raw=String(item && item.cat || "Add-Ons").trim().toLowerCase();
